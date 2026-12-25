@@ -9,6 +9,9 @@
     <PawnEditor.SelectFaction>Select faction</PawnEditor.SelectFaction>
     <PawnEditor.ClickFactionOverview>Click for faction overview</PawnEditor.ClickFactionOverview>
     <PawnEditor.SelectedCategory>Selected category</PawnEditor.SelectedCategory>
+    <PawnEditor.SearchPawnName>Search pawns by name...</PawnEditor.SearchPawnName>
+    <PawnEditor.ClearPawnSearch>Clear name search</PawnEditor.ClearPawnSearch>
+    <PawnEditor.NoMatchingPawns>No pawns match this name.</PawnEditor.NoMatchingPawns>
 
     <!-- Pawn Categories -->
     <PawnEditor.PawnCategory.Humans>humanlike</PawnEditor.PawnCategory.Humans>

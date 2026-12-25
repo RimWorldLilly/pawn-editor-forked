@@ -1,3 +1,8 @@
+## [v3.3.2] - 2026-12-25 — Commit RimWorld 1.7 runtime assembly
+- Added the built runtime assembly to `1.7/Assemblies/PawnEditor.dll` in the repository.
+- Updated GitHub Actions to commit future successful RimWorld 1.7 builds back to the versioned assembly directory.
+- The GitHub Actions artifact remains available as a separate build download.
+
 ## [v3.3.1] - 2026-12-25 — Dev Action registration and runtime assembly build verification
 - Added **Pawn Editor → Open Pawn Editor** to the Dev Mode Debug Actions menu.
 - Confirmed the settings overrides exist in both the working reference DLL and the current source.

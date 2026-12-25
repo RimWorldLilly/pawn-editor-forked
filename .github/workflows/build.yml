@@ -21,7 +21,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -50,6 +50,21 @@ jobs:
           }
           Write-Host "Runtime assembly exists: $assembly"
           Get-Item $assembly | Format-List FullName, Length, LastWriteTime
+
+      - name: Commit runtime assembly to repository
+        if: github.event_name != 'pull_request'
+        shell: pwsh
+        run: |
+          git add -- 1.7/Assemblies/PawnEditor.dll
+          if (git diff --cached --quiet) {
+            Write-Host "The committed runtime assembly is already up to date."
+          }
+          else {
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Update RimWorld 1.7 runtime assembly"
+            git push
+          }
 
       - name: Upload built assembly
         uses: actions/upload-artifact@v4

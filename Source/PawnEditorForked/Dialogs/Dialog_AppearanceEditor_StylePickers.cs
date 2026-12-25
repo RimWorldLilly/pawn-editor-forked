@@ -211,7 +211,23 @@ public partial class Dialog_AppearanceEditor
         /// <summary>Everything this picker could offer before the Source filter; feeds the Source menu.</summary>
         IEnumerable<Def> Candidates();
 
+        /// <summary>Mod sources and option counts for this picker, cached until its candidate set changes.</summary>
+        IReadOnlyList<ModSourceEntry> ModSources();
+
         void Draw(Rect inRect);
+    }
+
+    /// <summary>One loaded content pack and the number of options it contributes to the current picker.</summary>
+    internal readonly struct ModSourceEntry
+    {
+        public ModSourceEntry(ModContentPack mod, int count)
+        {
+            Mod = mod;
+            Count = count;
+        }
+
+        public ModContentPack Mod { get; }
+        public int Count { get; }
     }
 
     /// <summary>The colour strip shown next to a picker's grid: which colour it edits and its palette.</summary>
@@ -246,6 +262,8 @@ public partial class Dialog_AppearanceEditor
         private readonly Func<T, Texture> icon;
         private readonly Func<T, bool> isCurrent;
         private readonly ColorSlot color;
+        private object modSourcesCacheKey;
+        private List<ModSourceEntry> modSourcesCache;
 
         public StylePicker(Dialog_AppearanceEditor editor, string label, Func<object> cacheKey, Func<bool, IEnumerable<T>> query,
             Action<T> apply, Func<T, Texture> icon, Func<T, bool> isCurrent, ColorSlot color)
@@ -269,8 +287,27 @@ public partial class Dialog_AppearanceEditor
 
         public IEnumerable<Def> Candidates() => query(false).Cast<Def>();
 
+        public IReadOnlyList<ModSourceEntry> ModSources()
+        {
+            var key = cacheKey();
+            if (modSourcesCache != null && Equals(modSourcesCacheKey, key)) return modSourcesCache;
+
+            modSourcesCache = query(false)
+                .Where(def => def?.modContentPack != null)
+                .GroupBy(def => def.modContentPack)
+                .Select(group => new ModSourceEntry(group.Key, group.Count()))
+                .OrderBy(source => source.Mod.Name, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+            modSourcesCacheKey = key;
+            return modSourcesCache;
+        }
+
         public void Draw(Rect inRect)
         {
+            var modColumn = new Rect(inRect.xMax - ModSourceColumnWidth, inRect.y, ModSourceColumnWidth, inRect.height);
+            inRect.xMax = modColumn.xMin - ModSourceColumnGap;
+            editor.DrawModSourceColumn(modColumn, this);
+
             BeforeGrid?.Invoke(ref inRect);
 
             var options = editor.CachedOptions(cacheKey(), () => query(true));
@@ -300,7 +337,7 @@ public partial class Dialog_AppearanceEditor
                 Widgets.Label(box.TakeTopPart(34f), "PawnEditor.NothingFromSource".Translate(editor.sourceFilter.Name));
             var button = new Rect(0f, 0f, 200f, 30f).CenteredOnXIn(box).CenteredOnYIn(box);
             if (Widgets.ButtonText(button, "PawnEditor.ShowAllSources".Translate()))
-                editor.sourceFilter = null;
+                editor.SelectSourceFilter(null);
         }
 
         private void OnChosen(T def)

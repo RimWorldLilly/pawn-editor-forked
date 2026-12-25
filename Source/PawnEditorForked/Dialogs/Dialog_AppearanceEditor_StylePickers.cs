@@ -214,6 +214,8 @@ public partial class Dialog_AppearanceEditor
         /// <summary>Mod sources and option counts for this picker, cached until its candidate set changes.</summary>
         IReadOnlyList<ModSourceEntry> ModSources();
 
+        void InvalidateModSources();
+
         void Draw(Rect inRect);
     }
 
@@ -300,6 +302,12 @@ public partial class Dialog_AppearanceEditor
                 .ToList();
             modSourcesCacheKey = key;
             return modSourcesCache;
+        }
+
+        public void InvalidateModSources()
+        {
+            modSourcesCacheKey = null;
+            modSourcesCache = null;
         }
 
         public void Draw(Rect inRect)

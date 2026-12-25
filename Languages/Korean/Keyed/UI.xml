@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LanguageData>
+    <PawnEditor.All>전체</PawnEditor.All>
+    <PawnEditor.AppearanceMods>모드 ({0})</PawnEditor.AppearanceMods>
+    <PawnEditor.NoMatchingMods>일치하는 모드가 없습니다.</PawnEditor.NoMatchingMods>
+</LanguageData>

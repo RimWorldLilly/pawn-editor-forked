@@ -1,3 +1,9 @@
+## [v3.3.1] - 2026-12-25 — Dev Action registration and runtime assembly build verification
+- Added **Pawn Editor → Open Pawn Editor** to the Dev Mode Debug Actions menu.
+- Confirmed the settings overrides exist in both the working reference DLL and the current source.
+- Added a RimWorld 1.7 CI build that verifies and uploads `1.7/Assemblies/PawnEditor.dll`.
+- Documented that `Source/` is not a runtime assembly load directory; build output must be in `1.7/Assemblies/`.
+
 ## [v3.3.0] - 2026-12-25 — Lilly fork, RimWorld 1.7 only, and Mod Options launcher
 - Added an **Open Pawn Editor** button to Mod Options. It is disabled until a game is loaded.
 - Reused one safe in-game window-opening method for the Mod Options button and debug toolbar.

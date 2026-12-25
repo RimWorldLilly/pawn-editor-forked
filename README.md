@@ -12,7 +12,7 @@ A Lilly-maintained RimWorld **1.7-only** fork, based on [Segas Wolf's Pawn Edito
 
 Pawn Editor lets you edit your colonists, starting pawns and NPCs from one window: bio, traits, skills, genes, health, gear, relations, needs and appearance. This fork keeps the editor working on RimWorld 1.7, fixes crashes and save/load issues inherited from earlier versions, and adds compatibility with popular mods.
 
-**Current version: v3.3.0** — targets RimWorld 1.7. RimWorld 1.5 and 1.6 builds have been removed.
+**Current version: v3.3.1** — targets RimWorld 1.7 only. RimWorld 1.5 and 1.6 builds have been removed.
 
 ---
 
@@ -58,6 +58,19 @@ At startup the log lists which compatibility layers hooked in, and warns about a
 1. Remove the original Pawn Editor and Segas Wolf's Pawn Editor Forked.
 2. Subscribe on the [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3667931113).
 3. Load it **after Harmony**.
+
+## 🔧 Build and runtime assembly
+
+Run `Build.bat` from the repository root with the .NET 10 SDK installed. The build must produce:
+
+```
+1.7/Assemblies/PawnEditor.dll
+```
+
+RimWorld loads compiled mod assemblies from `Assemblies/` or the matching version folder such as `1.7/Assemblies/`. It does **not** load DLLs from `Source/`. The DLL at `Source/PawnEditor.dll` is only a reference binary; it is not the runtime assembly for this fork. Do not copy it into the game as a substitute for a fresh build.
+
+The repository's GitHub Actions build also verifies the expected output path and publishes the compiled DLL as a workflow artifact.
+
 
 ---
 

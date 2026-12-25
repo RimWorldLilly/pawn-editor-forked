@@ -7,7 +7,7 @@
   <supportedVersions>
     <li>1.7</li>
   </supportedVersions>
-  <modVersion>3.3.0</modVersion>
+  <modVersion>3.3.1</modVersion>
   <modDependencies>
     <li>
       <packageId>brrainz.harmony</packageId>

@@ -1,0 +1,59 @@
+name: Build RimWorld 1.7
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Source/**/*.cs"
+      - "Source/**/*.csproj"
+      - "Source/**/*.sln"
+      - "About/About.xml"
+      - "Build.bat"
+      - ".github/workflows/build.yml"
+  pull_request:
+    paths:
+      - "Source/**/*.cs"
+      - "Source/**/*.csproj"
+      - "Source/**/*.sln"
+      - "About/About.xml"
+      - "Build.bat"
+      - ".github/workflows/build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore dependencies
+        run: dotnet restore Source/PawnEditorForked/PawnEditor.csproj
+
+      - name: Build RimWorld 1.7 assembly
+        run: dotnet build Source/PawnEditorForked/PawnEditor.csproj --configuration Release --no-restore
+
+      - name: Verify runtime assembly path
+        shell: pwsh
+        run: |
+          $assembly = "1.7/Assemblies/PawnEditor.dll"
+          if (!(Test-Path $assembly)) {
+            throw "Build did not create $assembly"
+          }
+          Write-Host "Runtime assembly exists: $assembly"
+          Get-Item $assembly | Format-List FullName, Length, LastWriteTime
+
+      - name: Upload built assembly
+        uses: actions/upload-artifact@v4
+        with:
+          name: PawnEditor-RimWorld-1.7
+          path: 1.7/Assemblies/PawnEditor.dll
+          if-no-files-found: error

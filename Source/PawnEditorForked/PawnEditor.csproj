@@ -3,6 +3,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <OutputType>Library</OutputType>
     <AssemblyTitle>LillyPawnEditor</AssemblyTitle>
+    <AssemblyName>PawnEditor</AssemblyName>
     <Description>A mod for RimWorld that allows you to edit pawns.</Description>
     <Company>Lilly</Company>
     <Product>Lilly Pawn Editor</Product>

@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Reflection.Emit;
 using HarmonyLib;
+using LudeonTK;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -81,6 +82,15 @@ public class PawnEditorMod : Mod
         {
             Find.WindowStack.Add(new Dialog_PawnEditor_InGame());
         }
+    }
+
+    /// <summary>Registers the editor in the Dev Mode Debug Actions menu.</summary>
+    [DebugAction("Pawn Editor", "Open Pawn Editor",
+        actionType = DebugActionType.Action,
+        allowedGameStates = AllowedGameStates.Playing)]
+    public static void DebugOpenPawnEditor()
+    {
+        OpenInGameEditor();
     }
 
     public static bool AddEditorButton(Rect rect, Page_ConfigureStartingPawns __instance)

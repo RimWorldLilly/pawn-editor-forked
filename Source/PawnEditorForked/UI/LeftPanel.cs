@@ -22,6 +22,7 @@ public static partial class PawnEditor
     private const float PawnSearchHeight = 28f;
     private const float PawnSearchBottomGap = 4f;
     private const float PawnListHeight = 415f;
+    private const string PawnSearchControlName = "PawnEditorPawnListSearch";
 
     private static string pawnListSearch = "";
     private const float FactionHintOverflow = 12f;
@@ -73,7 +74,17 @@ public static partial class PawnEditor
         GUI.DrawTexture(row.TakeLeftPart(24f).ContractedBy(4f), TexButton.Search);
         var oldSearch = pawnListSearch;
         var clearRect = row.TakeRightPart(22f);
+        GUI.SetNextControlName(PawnSearchControlName);
         pawnListSearch = Widgets.TextField(row, pawnListSearch);
+        if (pawnListSearch.NullOrEmpty() && GUI.GetNameOfFocusedControl() != PawnSearchControlName)
+        {
+            var oldColor = GUI.color;
+            GUI.color = ColoredText.SubtleGrayColor;
+            using (new TextBlock(TextAnchor.MiddleLeft))
+                Widgets.Label(row.ContractedBy(4f, 0f), "PawnEditor.SearchPawnName".Translate());
+            GUI.color = oldColor;
+        }
+
         if (!pawnListSearch.NullOrEmpty())
         {
             TooltipHandler.TipRegion(clearRect, "PawnEditor.ClearPawnSearch".Translate());

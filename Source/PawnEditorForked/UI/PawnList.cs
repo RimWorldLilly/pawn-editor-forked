@@ -21,22 +21,31 @@ public static partial class PawnEditor
     private static Vector2 pawnListScrollPos;
     private static int reorderableGroupID;
 
-    private static void DoPawnList(Rect inRect, List<Pawn> pawns, List<string> sections, Action<Pawn, int, int> onReorder)
+    private static void DoPawnList(Rect inRect, List<Pawn> pawns, List<string> sections,
+        Action<Pawn, int, int> onReorder, bool allowReorder)
     {
         var contentHeight = PawnListContentHeight(pawns, sections);
-        if (pawns.Count > 0)
+        if (allowReorder && pawns.Count > 0)
             DrawReorderHint(ref inRect, contentHeight);
 
         var viewRect = new Rect(0, 0, inRect.width, contentHeight);
         inRect.xMax += Layout.ScrollBarWidth;
         Widgets.BeginScrollView(inRect, ref pawnListScrollPos, viewRect);
-        if (Event.current.type == EventType.Repaint)
+        if (allowReorder && onReorder != null && Event.current.type == EventType.Repaint)
             reorderableGroupID = NewPawnReorderGroup(pawns, onReorder, viewRect);
 
-        for (var i = 0; i < pawns.Count; i++)
+        if (pawns.Count == 0)
         {
-            DrawSectionHeader(ref viewRect, sections[i]);
-            DrawPawnRow(ref viewRect, pawns[i]);
+            using (new TextBlock(TextAnchor.MiddleCenter))
+                Widgets.Label(viewRect, "PawnEditor.NoMatchingPawns".Translate());
+        }
+        else
+        {
+            for (var i = 0; i < pawns.Count; i++)
+            {
+                DrawSectionHeader(ref viewRect, sections[i]);
+                DrawPawnRow(ref viewRect, pawns[i], allowReorder);
+            }
         }
 
         Widgets.EndScrollView();
@@ -78,7 +87,7 @@ public static partial class PawnEditor
             Widgets.Label(row, header);
     }
 
-    private static void DrawPawnRow(ref Rect viewRect, Pawn pawn)
+    private static void DrawPawnRow(ref Rect viewRect, Pawn pawn, bool allowReorder)
     {
         if (!Layout.TryTakeTop(ref viewRect, PawnRowHeight, out var row)) return;
 
@@ -99,7 +108,7 @@ public static partial class PawnEditor
             Widgets.EndGroup();
         }
 
-        if (ReorderableWidget.Reorderable(reorderableGroupID, card))
+        if (allowReorder && ReorderableWidget.Reorderable(reorderableGroupID, card))
             Widgets.DrawRectFast(card.ContractedBy(3), Widgets.WindowBGFillColor * new Color(1f, 1f, 1f, 0.5f));
     }
 
@@ -150,6 +159,8 @@ public static partial class PawnEditor
         else if (Event.current.type == EventType.MouseDown)
             SelectPawnFromList(pawn);
     }
+
+    internal static void ResetScrollPosition() => pawnListScrollPos = Vector2.zero;
 
     private static void SelectPawnFromList(Pawn pawn)
     {

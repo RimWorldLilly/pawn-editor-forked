@@ -175,7 +175,8 @@ public partial class Dialog_AppearanceEditor
     {
         if (!Layout.TryTakeBottom(ref block, TogglesHeight, out var toggles)) return;
 
-        DrawSourceFilter(block);
+        if (mainTab is MainTab.Xenotype or MainTab.FacialAnimation)
+            DrawSourceFilter(block);
         DrawDisplayToggles(toggles);
     }
 
@@ -192,7 +193,7 @@ public partial class Dialog_AppearanceEditor
         var label = sourceFilter?.Name ?? "PawnEditor.All".Translate().CapitalizeFirst();
         if (Widgets.ButtonText(buttonRow.ContractedBy(3), label))
             Find.WindowStack.Add(new Dialog_ListPicker("PawnEditor.ChooseSource".Translate(),
-                Dialog_ListPicker.ModSources(SourceCandidatesForCurrentTab(), sourceFilter, mod => sourceFilter = mod)));
+                Dialog_ListPicker.ModSources(SourceCandidatesForCurrentTab(), sourceFilter, SelectSourceFilter)));
     }
 
     /// <summary>Stacked from the bottom up; shown on every tab, Cosmetic genes included.</summary>

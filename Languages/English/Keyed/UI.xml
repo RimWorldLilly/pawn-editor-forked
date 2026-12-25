@@ -104,6 +104,8 @@
     <PawnEditor.ChooseCategory>Choose category</PawnEditor.ChooseCategory>
     <PawnEditor.NothingFromSource>Nothing here comes from {0}. The Source filter applies to every tab.</PawnEditor.NothingFromSource>
     <PawnEditor.ShowAllSources>Show all sources</PawnEditor.ShowAllSources>
+    <PawnEditor.AppearanceMods>Mods ({0})</PawnEditor.AppearanceMods>
+    <PawnEditor.NoMatchingMods>No matching mods.</PawnEditor.NoMatchingMods>
     <PawnEditor.EquipRefusedKeptAsPossession>{0} can't equip {1} (another mod doesn't allow it, for example for lack of proficiency). It was added to their possessions instead.</PawnEditor.EquipRefusedKeptAsPossession>
     <PawnEditor.MissingGenesShort>({0} missing genes)</PawnEditor.MissingGenesShort>
     <PawnEditor.MissingGenesTip>These genes come from mods that aren't loaded, so they will be skipped: {0}</PawnEditor.MissingGenesTip>

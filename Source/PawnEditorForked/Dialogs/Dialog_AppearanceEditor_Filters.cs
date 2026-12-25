@@ -13,6 +13,14 @@ public partial class Dialog_AppearanceEditor
 {
     private bool MatchesSource(Def def) => sourceFilter == null || def.modContentPack == sourceFilter;
 
+    private void SelectSourceFilter(ModContentPack mod)
+    {
+        if (sourceFilter == mod) return;
+        sourceFilter = mod;
+        scrollPos = Vector2.zero;
+        ForgetCachedOptions();
+    }
+
     private bool IsAllowed(HeadTypeDef def, Pawn p)
     {
         if (ignoreXenotype) return true;

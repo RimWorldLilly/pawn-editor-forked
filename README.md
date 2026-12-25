@@ -12,7 +12,7 @@ A Lilly-maintained RimWorld **1.7-only** fork, based on [Segas Wolf's Pawn Edito
 
 Pawn Editor lets you edit your colonists, starting pawns and NPCs from one window: bio, traits, skills, genes, health, gear, relations, needs and appearance. This fork keeps the editor working on RimWorld 1.7, fixes crashes and save/load issues inherited from earlier versions, and adds compatibility with popular mods.
 
-**Current version: v3.3.2** — includes the committed RimWorld 1.7 runtime assembly at `1.7/Assemblies/PawnEditor.dll`. RimWorld 1.5 and 1.6 builds have been removed.
+**Current version: v3.4.0** — includes the committed RimWorld 1.7 runtime assembly at `1.7/Assemblies/PawnEditor.dll`. RimWorld 1.5 and 1.6 builds have been removed.
 
 ---
 
@@ -21,7 +21,7 @@ Pawn Editor lets you edit your colonists, starting pawns and NPCs from one windo
 - **Save and load pawns (blueprints)** with all their mod data, using RimWorld's own save system. Missing mods are skipped instead of crashing, so blueprints can be shared between mod lists.
 - **Portable colonies**: save every pawn of a colony and bring them into another game.
 - **Duplicate pawns** with gear, hediffs, psycasts, relations and memories.
-- **Appearance editor** with live preview, searchable filters by mod and category, cosmetic genes, gradient hair and fur.
+- **Appearance editor** with live preview, a right-side searchable mod list with per-mod option counts, cosmetic genes, gradient hair and fur.
 - **Health tab** with animated severity and immunity bars.
 - **Starting items and resources** editor on the character creation screen, Combat Extended ammo included.
 - **Custom xenotypes** list with search, delete, and a warning when genes from removed mods are missing.

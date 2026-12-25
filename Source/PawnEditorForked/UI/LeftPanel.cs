@@ -19,7 +19,11 @@ public static partial class PawnEditor
     private const float AddButtonHeight = 25f;
     private const float SectionGap = 4f;
     private const float PawnListTopGap = 12f;
+    private const float PawnSearchHeight = 28f;
+    private const float PawnSearchBottomGap = 4f;
     private const float PawnListHeight = 415f;
+
+    private static string pawnListSearch = "";
     private const float FactionHintOverflow = 12f;
 
     private static bool needToRecacheNullFactionPawns;
@@ -52,8 +56,77 @@ public static partial class PawnEditor
         var list = pregame ? PregamePawnList() : InGamePawnList();
 
         inRect.yMin += PawnListTopGap;
-        if (list.Pawns.Any() && Layout.TryTakeTop(ref inRect, Mathf.Min(PawnListHeight, inRect.height), out var listRect))
-            DoPawnList(listRect, list.Pawns, list.Sections, list.OnReorder);
+        if (list.Pawns.Any())
+        {
+            DrawPawnListSearch(ref inRect);
+            FilterPawnList(list, out var visiblePawns, out var visibleSections);
+            if (Layout.TryTakeTop(ref inRect, Mathf.Min(PawnListHeight, inRect.height), out var listRect))
+                DoPawnList(listRect, visiblePawns, visibleSections, list.OnReorder,
+                    allowReorder: pawnListSearch.NullOrEmpty());
+        }
+    }
+
+    private static void DrawPawnListSearch(ref Rect rect)
+    {
+        if (!Layout.TryTakeTop(ref rect, PawnSearchHeight, out var row)) return;
+
+        GUI.DrawTexture(row.TakeLeftPart(24f).ContractedBy(4f), TexButton.Search);
+        var oldSearch = pawnListSearch;
+        var clearRect = row.TakeRightPart(22f);
+        pawnListSearch = Widgets.TextField(row, pawnListSearch);
+        if (!pawnListSearch.NullOrEmpty())
+        {
+            TooltipHandler.TipRegion(clearRect, "PawnEditor.ClearPawnSearch".Translate());
+            if (Widgets.ButtonImage(clearRect.ContractedBy(3f), TexButton.CloseXSmall))
+                pawnListSearch = "";
+        }
+
+        if (!string.Equals(oldSearch, pawnListSearch, StringComparison.Ordinal))
+            PawnList.ResetScrollPosition();
+
+        TooltipHandler.TipRegion(row, "PawnEditor.SearchPawnName".Translate());
+        rect.yMin += PawnSearchBottomGap;
+    }
+
+    private static void FilterPawnList(PawnListView list, out List<Pawn> pawns, out List<string> sections)
+    {
+        pawns = new List<Pawn>();
+        sections = new List<string>();
+        var query = pawnListSearch?.Trim();
+        var currentSection = (string)null;
+        var currentSectionStart = -1;
+        var lastVisibleSectionStart = int.MinValue;
+
+        for (var i = 0; i < list.Pawns.Count; i++)
+        {
+            if (list.Sections != null && i < list.Sections.Count && list.Sections[i] != null)
+            {
+                currentSection = list.Sections[i];
+                currentSectionStart = i;
+            }
+
+            var pawn = list.Pawns[i];
+            if (!PawnMatchesName(pawn, query)) continue;
+
+            pawns.Add(pawn);
+            sections.Add(currentSectionStart == lastVisibleSectionStart ? null : currentSection);
+            lastVisibleSectionStart = currentSectionStart;
+        }
+    }
+
+    private static bool PawnMatchesName(Pawn pawn, string query)
+    {
+        if (query.NullOrEmpty()) return true;
+        if (pawn == null) return false;
+
+        bool Contains(string value) => !value.NullOrEmpty()
+            && value.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
+
+        if (pawn.Name is NameTriple name
+            && (Contains(name.First) || Contains(name.Nick) || Contains(name.Last)))
+            return true;
+
+        return Contains(pawn.Name?.ToString()) || Contains(pawn.LabelShort);
     }
 
     private static void DrawSmallLabel(ref Rect rect, string label)

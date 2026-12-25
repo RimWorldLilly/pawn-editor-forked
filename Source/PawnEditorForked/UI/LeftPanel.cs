@@ -93,7 +93,7 @@ public static partial class PawnEditor
         }
 
         if (!string.Equals(oldSearch, pawnListSearch, StringComparison.Ordinal))
-            PawnList.ResetScrollPosition();
+            ResetScrollPosition();
 
         TooltipHandler.TipRegion(row, "PawnEditor.SearchPawnName".Translate());
         rect.yMin += PawnSearchBottomGap;

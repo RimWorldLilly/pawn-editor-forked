@@ -28,7 +28,7 @@ namespace PawnEditor;
 public partial class Dialog_AppearanceEditor : Window, IDragLockable, IMinWindowSize
 {
     // Enforced by the resizer, so the panels never get laid out at an impossible size for one frame.
-    public Vector2 MinWindowSize => new(900f, 620f);
+    public Vector2 MinWindowSize => new(1120f, 620f);
 
     // Always locked: dragging the window body would fight the drag-to-rotate preview.
     public bool DragLocked => true;
@@ -120,7 +120,7 @@ public partial class Dialog_AppearanceEditor : Window, IDragLockable, IMinWindow
         PawnEditor.Notify_PointsUsed();
     }
 
-    public override Vector2 InitialSize => new(1000, 700);
+    public override Vector2 InitialSize => new(1320f, 700f);
 
     public override void DoWindowContents(Rect inRect)
     {

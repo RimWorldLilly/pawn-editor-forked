@@ -3,4 +3,7 @@
     <PawnEditor.All>전체</PawnEditor.All>
     <PawnEditor.AppearanceMods>모드 ({0})</PawnEditor.AppearanceMods>
     <PawnEditor.NoMatchingMods>일치하는 모드가 없습니다.</PawnEditor.NoMatchingMods>
+    <PawnEditor.SearchPawnName>폰 이름 검색...</PawnEditor.SearchPawnName>
+    <PawnEditor.ClearPawnSearch>이름 검색 지우기</PawnEditor.ClearPawnSearch>
+    <PawnEditor.NoMatchingPawns>일치하는 폰이 없습니다.</PawnEditor.NoMatchingPawns>
 </LanguageData>

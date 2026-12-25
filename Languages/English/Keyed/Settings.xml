@@ -24,4 +24,6 @@
     <PawnEditor.HideRandomFactions.Desc>Whether to hide non-colony factions while editing pawns before starting.</PawnEditor.HideRandomFactions.Desc>
     <PawnEditor.EditorHotkey>Editor hotkey</PawnEditor.EditorHotkey>
     <PawnEditor.EditorHotkey.Tip>The same key as "Open editor" in Options > Controls. Left-click to change it, right-click to reset or clear it.</PawnEditor.EditorHotkey.Tip>
+    <PawnEditor.OpenEditor>Open Pawn Editor</PawnEditor.OpenEditor>
+    <PawnEditor.OpenEditor.RequiresGame>Load a game before opening the editor.</PawnEditor.OpenEditor.RequiresGame>
 </LanguageData>

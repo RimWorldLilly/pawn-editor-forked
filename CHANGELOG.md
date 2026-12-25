@@ -1,3 +1,10 @@
+## [v3.3.0] - 2026-12-25 — Lilly fork, RimWorld 1.7 only, and Mod Options launcher
+- Added an **Open Pawn Editor** button to Mod Options. It is disabled until a game is loaded.
+- Reused one safe in-game window-opening method for the Mod Options button and debug toolbar.
+- Changed the mod package ID and Harmony ID to `Lilly.PawnEditor`.
+- Removed the legacy RimWorld 1.5 and 1.6 assemblies; the project now targets RimWorld 1.7 / .NET 10.
+- Updated the build output to `1.7/Assemblies`.
+
 # Changelog
 
 All notable changes to this project will be documented in this file.

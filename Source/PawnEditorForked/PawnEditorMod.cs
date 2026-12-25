@@ -23,7 +23,7 @@ public class PawnEditorMod : Mod
     public PawnEditorMod(ModContentPack content) : base(content)
     {
         Instance = this;
-        Harm = new Harmony("segaswolf.pawneditor.fork");
+        Harm = new Harmony("Lilly.PawnEditor");
         Settings = GetSettings<PawnEditorSettings>();
 
         _hotkeyService = new PawnEditorHotkeyService();
@@ -67,6 +67,20 @@ public class PawnEditorMod : Mod
         }
 
         Instance._hotkeyService.HandleOpenEditorHotkey(Settings);
+    }
+
+    /// <summary>Open the in-game editor from any supported entry point.</summary>
+    public static void OpenInGameEditor()
+    {
+        if (Current.Game == null)
+        {
+            return;
+        }
+
+        if (!Find.WindowStack.IsOpen<Dialog_PawnEditor_InGame>())
+        {
+            Find.WindowStack.Add(new Dialog_PawnEditor_InGame());
+        }
     }
 
     public static bool AddEditorButton(Rect rect, Page_ConfigureStartingPawns __instance)
@@ -147,9 +161,7 @@ public class PawnEditorMod : Mod
             new CodeInstruction(OpCodes.Ldc_R4, -1f),
             new CodeInstruction(OpCodes.Callvirt, AccessTools.Method(typeof(WidgetRow), nameof(WidgetRow.ButtonIcon))),
             new CodeInstruction(OpCodes.Brfalse, continueLabel),
-            new CodeInstruction(OpCodes.Call, AccessTools.PropertyGetter(typeof(Find), nameof(Find.WindowStack))),
-            new CodeInstruction(OpCodes.Newobj, AccessTools.Constructor(typeof(Dialog_PawnEditor_InGame))),
-            CodeInstruction.Call(typeof(WindowStack), nameof(WindowStack.Add))
+            CodeInstruction.Call(typeof(PawnEditorMod), nameof(OpenInGameEditor))
         });
 
         return codes;
@@ -173,7 +185,7 @@ public class PawnEditorMod : Mod
             defaultDesc = "PawnEditor.Edit.Desc".Translate(),
             action = delegate
             {
-                Find.WindowStack.Add(new Dialog_PawnEditor_InGame());
+                OpenInGameEditor();
                 PawnEditor.Select(__instance);
             }
         };

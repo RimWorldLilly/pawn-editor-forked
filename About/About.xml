@@ -1,14 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
-  <name>Pawn Editor Forked</name>
-  <author>Segas Wolf (Fork of ISOR3X, legodude17, Taranchuk, TreadTheDawnGames, mycroftjr, Inglix, fofajardo)</author>
+  <name>Lilly Pawn Editor</name>
+  <author>Lilly (fork of Segas Wolf's Pawn Editor Forked; original authors: ISOR3X, legodude17, Taranchuk, TreadTheDawnGames, mycroftjr, Inglix, fofajardo)</author>
+  <url>https://github.com/RimWorldLilly/pawn-editor-forked</url>
+  <packageId>Lilly.PawnEditor</packageId>
   <supportedVersions>
-    <li>1.5</li>
-    <li>1.6</li>
     <li>1.7</li>
   </supportedVersions>
-  <packageId>segaswolf.pawneditor.fork</packageId>
-  <modVersion>3.2.9</modVersion>
+  <modVersion>3.3.0</modVersion>
   <modDependencies>
     <li>
       <packageId>brrainz.harmony</packageId>
@@ -26,14 +25,14 @@
     <li>brrainz.harmony</li>
   </loadAfter>
   <description>
-Pawn Editor - Community Fork maintained by Segas Wolf.
+Lilly-maintained RimWorld 1.7 edition of Pawn Editor.
 
-Stability and compatibility fixes for RimWorld 1.6.
-Original mod created by ISOR3X / legodude17.
+Edit colonists, starting pawns, and NPCs from one window: bio, traits, skills, genes, health, gear, relations, needs, and appearance. Includes pawn blueprints, colony save/load, duplication, and mod compatibility support.
 
-v2.4.1: VAspirE aspiration editing is now properly usable in the pre-colony editor, with searchable selection, preselected current aspirations, and 4-5 aspiration validation.
+Based on Segas Wolf's community fork of Pawn Editor. Original Pawn Editor authors: ISOR3X, legodude17, Taranchuk, TreadTheDawnGames, mycroftjr, Inglix, and fofajardo.
 
-v2.3.0: Blueprint and Duplication overhaul. All mod data (VPE psycasts, Mechlink, Cyberlink, genes, 35+ mod components) now automatically preserved in blueprints and duplicates.
+More details: https://github.com/RimWorldLilly/pawn-editor-forked/blob/main/README.md
+Source code: https://github.com/RimWorldLilly/pawn-editor-forked
   </description>
   <modIconPath IgnoreIfNoMatchingField="True">ModIcon</modIconPath>
 </ModMetaData>

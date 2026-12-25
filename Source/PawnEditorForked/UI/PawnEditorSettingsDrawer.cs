@@ -24,6 +24,7 @@ public sealed class PawnEditorSettingsDrawer
         var listing = new Listing_Standard();
         listing.Begin(inRect);
 
+        DrawOpenEditorButton(listing);
         DrawOpeningToggles(listing, settings);
         DrawPointLimit(listing, settings);
         DrawPointToggles(listing, settings);
@@ -35,6 +36,22 @@ public sealed class PawnEditorSettingsDrawer
         if (Prefs.DevMode) DrawProfilerControls(listing, settings);
 
         listing.End();
+    }
+
+    private static void DrawOpenEditorButton(Listing_Standard listing)
+    {
+        var rect = listing.GetRect(Text.LineHeight + 4f);
+        bool gameLoaded = Current.Game != null;
+
+        if (Widgets.ButtonText(rect, "PawnEditor.OpenEditor".Translate(), active: gameLoaded) && gameLoaded)
+        {
+            PawnEditorMod.OpenInGameEditor();
+        }
+
+        if (!gameLoaded)
+        {
+            TooltipHandler.TipRegion(rect, "PawnEditor.OpenEditor.RequiresGame".Translate());
+        }
     }
 
     private static void DrawOpeningToggles(Listing_Standard listing, PawnEditorSettings settings)

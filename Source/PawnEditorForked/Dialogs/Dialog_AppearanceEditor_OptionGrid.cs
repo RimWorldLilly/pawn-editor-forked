@@ -103,6 +103,9 @@ public partial class Dialog_AppearanceEditor
     {
         optionsCacheKey = null;
         optionsCacheVal = null;
+        if (stylePickers != null)
+            foreach (var picker in stylePickers.Values.SelectMany(static pickers => pickers))
+                picker.InvalidateModSources();
     }
 
     /// <summary>

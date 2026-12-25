@@ -1,3 +1,9 @@
+## [v3.4.1] - 2026-12-26 — Pawn name search
+- Added a name search field above the pawn list in the pawn editor.
+- Searches first name, nickname, surname, full displayed name, and short labels without case sensitivity.
+- Keeps section headers for matching pawns and resets the list scroll when the query changes.
+- Temporarily disables drag reordering while a search is active so filtered row indices cannot reorder the wrong pawns.
+
 ## [v3.4.0] - 2026-12-26 — Appearance editor mod sidebar
 - Widened the appearance editor and added a right-side, searchable mod list to the style pickers.
 - Show each loaded mod's available option count; selecting a mod filters the current picker, and **All** restores every source.

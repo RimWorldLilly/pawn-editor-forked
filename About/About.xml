@@ -31,6 +31,8 @@ Edit colonists, starting pawns, and NPCs from one window: bio, traits, skills, g
 
 Based on Segas Wolf's community fork of Pawn Editor. Original Pawn Editor authors: ISOR3X, legodude17, Taranchuk, TreadTheDawnGames, mycroftjr, Inglix, and fofajardo.
 
+License and attribution: The upstream repository provides no explicit license. Original code rights remain with their respective authors; this fork does not claim ownership or grant additional reuse rights.
+
 More details: https://github.com/RimWorldLilly/pawn-editor-forked/blob/main/README.md
 Source code: https://github.com/RimWorldLilly/pawn-editor-forked
   </description>

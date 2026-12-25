@@ -1,3 +1,9 @@
+## [v3.4.0] - 2026-12-26 — Appearance editor mod sidebar
+- Widened the appearance editor and added a right-side, searchable mod list to the style pickers.
+- Show each loaded mod's available option count; selecting a mod filters the current picker, and **All** restores every source.
+- Kept the source list scoped to the active picker and cached it so large mod lists are not regrouped every frame.
+- Retained the existing source popup for the cosmetic-gene and Facial Animation tabs.
+
 ## [v3.3.2] - 2026-12-25 — Commit RimWorld 1.7 runtime assembly
 - Added the built runtime assembly to `1.7/Assemblies/PawnEditor.dll` in the repository.
 - Updated GitHub Actions to commit future successful RimWorld 1.7 builds back to the versioned assembly directory.

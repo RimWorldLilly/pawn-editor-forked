@@ -51,7 +51,8 @@ public partial class Dialog_AppearanceEditor
 
         if (shownSources.Count == 0)
         {
-            using (new TextBlock(GameFont.Tiny, TextAnchor.MiddleCenter))
+            using (new TextBlock(GameFont.Tiny))
+            using (new TextBlock(TextAnchor.MiddleCenter))
                 Widgets.Label(rect, "PawnEditor.NoMatchingMods".Translate());
             return;
         }

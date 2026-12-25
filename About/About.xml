@@ -25,16 +25,48 @@
     <li>brrainz.harmony</li>
   </loadAfter>
   <description>
-Lilly-maintained RimWorld 1.7 edition of Pawn Editor.
+    Lilly Pawn Editor is a full-featured pawn editor for RimWorld 1.7. Create the characters you want, repair problems that happen during a playthrough, and adjust your colony to fit the story you are building. It can be used during character creation and while a game is in progress.
 
-Edit colonists, starting pawns, and NPCs from one window: bio, traits, skills, genes, health, gear, relations, needs, and appearance. Includes pawn blueprints, colony save/load, duplication, and mod compatibility support.
+    EDIT PAWNS, NOT JUST THEIR APPEARANCE
 
-Based on Segas Wolf's community fork of Pawn Editor. Original Pawn Editor authors: ISOR3X, legodude17, Taranchuk, TreadTheDawnGames, mycroftjr, Inglix, and fofajardo.
+    Edit starting pawns, colonists, visitors, prisoners, animals and mechanoids from one interface. The editor brings the most commonly changed pawn data together in dedicated tabs:
 
-License and attribution: The upstream repository provides no explicit license. Original code rights remain with their respective authors; this fork does not claim ownership or grant additional reuse rights.
+    • Bio: change a pawn's name, age, gender, backstories, traits, skills, passions, expertise, genes and other identity details. Search and filter the available choices instead of scrolling through every definition.
+    • Gear: manage apparel, weapons, equipment and inventory. Edit item properties, including quality and condition where supported, and work with special equipment such as persona weapons.
+    • Health: inspect and edit injuries, diseases, implants, prosthetics and other health conditions. Adjust individual hediffs and their properties rather than replacing the whole pawn.
+    • Needs: review and adjust a pawn's needs and thoughts.
+    • Social: manage relationships and other social information.
+    • Development: edit supported progression systems, including aspirations and modded proficiencies.
+    • Royalty: manage titles, permits and psycasts when the Royalty DLC is active.
+    • Animals and mechs: edit their available biological, health, training and control information.
 
-More details: https://github.com/RimWorldLilly/pawn-editor-forked/blob/main/README.md
-Source code: https://github.com/RimWorldLilly/pawn-editor-forked
+    APPEARANCE EDITOR
+
+    The dedicated appearance editor provides a live pawn preview while you choose body types, heads, hair, beards, tattoos and other visual options. It also supports cosmetic genes, xenotype-related appearance restrictions, and body-hair styles from compatible mods. Optional integrations add features such as gradient hair, facial animation controls and alien-race style restrictions. The picker includes mod-source filtering so you can find content from a particular mod.
+
+    SAVE, LOAD, DUPLICATE AND RANDOMIZE
+
+    You do not have to save or load an entire pawn when you only need part of it. Choose the data you want to preserve or restore, such as identity, appearance, traits, genes, skills, health, gear, relations and supported mod data. Pawn blueprints are saved with a portrait and can be moved between installations. When a blueprint refers to content from a mod or DLC that is not installed, unavailable entries are skipped where possible and the load reports adjustments instead of silently pretending everything was restored.
+
+    Duplicate pawns while retaining a broad range of their data, including equipment, health, genes, relationships, abilities and supported mod components. Randomize selected parts of a pawn rather than rerolling everything; repeat the previous randomization until you get a result you like. The editor also provides undo for supported randomization operations.
+
+    COLONY AND FACTION TOOLS
+
+    Save colony pawns as portable pawn blueprints, with options for which pawn categories to include. The faction interface also provides separate views for player and non-player factions, including faction overviews, animals and mechs, equipment and scattered loot, and settlements where available.
+
+    BUILT FOR MODDED RIMWORLD
+
+    Pawn Editor is designed to work with modded pawn definitions and content. Many ordinary modded traits, backstories, genes, items and appearance options can appear in the editor without a dedicated integration. Additional compatibility layers handle more involved systems. Supported integrations include Humanoid Alien Races, Vanilla Skills Expanded, Vanilla Psycasts Expanded, Vanilla Aspirations Expanded, Facial Animations, Vanilla Races Expanded - Android, Character Development, Life Lessons, Progression: Education, Trauma and Integrity, Gradient Hair, Anthrosonae, Mechanoid Upgrades, Bionic Modularity, Modular Modules and Tactical Groups. Availability depends on the relevant mod and DLC being installed.
+
+    The editor can be opened from the character-creation interface or, during a game, through the Pawn Editor controls in Mod Options and the Developer Mode menu. Harmony is required.
+
+    IMPORTANT
+    Use Lilly Pawn Editor by itself. Do not load it alongside the original Pawn Editor or Segas Wolf's Pawn Editor Forked; these mods edit the same game systems.
+
+    This is Lilly's RimWorld 1.7-only edition of the community fork maintained by Segas Wolf, based on the original Pawn Editor. Original authors: ISOR3X, legodude17, Taranchuk, TreadTheDawnGames, mycroftjr, Inglix and fofajardo. The upstream repository does not provide an explicit license; original code rights remain with their respective authors.
+
+    More details: https://github.com/RimWorldLilly/pawn-editor-forked/blob/main/README.md
+    Source code: https://github.com/RimWorldLilly/pawn-editor-forked
   </description>
   <modIconPath IgnoreIfNoMatchingField="True">ModIcon</modIconPath>
 </ModMetaData>

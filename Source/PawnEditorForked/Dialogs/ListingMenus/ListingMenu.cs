@@ -181,6 +181,11 @@ public class ListingMenu<T> : Window, IMinWindowSize
         }
     }
 
+    protected virtual void DrawSearchBar(Rect inRect)
+    {
+        Listing.DrawSearchBar(inRect);
+    }
+
     private void DrawListing(Rect inRect)
     {
         Widgets.DrawMenuSection(inRect);
@@ -195,7 +200,7 @@ public class ListingMenu<T> : Window, IMinWindowSize
         visibleRect.position += _scrollPosition;
         var outRect = inRect;
         outRect.yMax -= UIUtility.SearchBarHeight + 4f;
-        Listing.DrawSearchBar(new(inRect.x, inRect.yMax - UIUtility.SearchBarHeight, inRect.width,
+        DrawSearchBar(new(inRect.x, inRect.yMax - UIUtility.SearchBarHeight, inRect.width,
             UIUtility.SearchBarHeight));
         Widgets.BeginScrollView(outRect, ref _scrollPosition, viewRect);
         var rect3 = new Rect(0.0f, 2f, viewRect.width, 999999f);

@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
   <name>Lilly Pawn Editor</name>
-  <author>Lilly (fork of Segas Wolf's Pawn Editor Forked; original authors: ISOR3X, legodude17, Taranchuk, TreadTheDawnGames, mycroftjr, Inglix, fofajardo)</author>
+  <author>Lilly</author>
   <url>https://github.com/RimWorldLilly/pawn-editor-forked</url>
   <packageId>Lilly.PawnEditor</packageId>
   <supportedVersions>
     <li>1.7</li>
   </supportedVersions>
-  <modVersion>3.4.1</modVersion>
+  <modVersion>3.4.2</modVersion>
   <modDependencies>
     <li>
       <packageId>brrainz.harmony</packageId>

@@ -24,6 +24,7 @@ public class ListingMenu_Items : ListingMenu<ThingDef>
     }
 
     private static ItemType type;
+    private bool searchDefNames;
     private static List<ThingDef> apparel;
     private static List<ThingDef> kidApparel;
     private static List<ThingDef> equipment;
@@ -134,7 +135,10 @@ public class ListingMenu_Items : ListingMenu<ThingDef>
     private void InitializeListing(ItemType itemType, Pawn pawn = null)
     {
         var candidates = GetItemList(itemType, pawn);
-        var listing = new Listing_TreeThing(candidates, labelGetter, iconDrawer, descGetter);
+        var listing = new Listing_TreeThing(candidates, labelGetter, iconDrawer, descGetter)
+        {
+            SearchDefNames = searchDefNames
+        };
         listing.SetManualGroups(BuildFallbackGroups(candidates, TreeNodeThingCategory, itemType));
         Listing = listing;
     }
@@ -144,6 +148,18 @@ public class ListingMenu_Items : ListingMenu<ThingDef>
         base.PreOpen();
         // Filters are set on open because some filters depend on the pawn.
         Listing.Filters = GetFilters();
+    }
+
+    protected override void DrawSearchBar(Rect inRect)
+    {
+        var optionRect = inRect.TakeRightPart(96f);
+        Widgets.CheckboxLabeled(optionRect, "PawnEditor.SearchDefName".Translate(), ref searchDefNames);
+        TooltipHandler.TipRegion(optionRect, "PawnEditor.SearchDefName.Desc".Translate());
+
+        if (Listing is Listing_TreeThing listingTree)
+            listingTree.SearchDefNames = searchDefNames;
+
+        base.DrawSearchBar(inRect);
     }
 
     private static void DrawThingIcon(ThingDef thingDef, Rect rect)

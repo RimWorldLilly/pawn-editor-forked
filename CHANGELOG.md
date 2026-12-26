@@ -1,3 +1,8 @@
+## [v3.4.2] - 2026-12-26 — Mod Options author grouping compatibility
+- Set the About metadata author to `Lilly`, matching the author value used by the other Lilly mods.
+- Kept the original Pawn Editor and upstream fork contributors credited in the About description.
+- This allows Mod Options Sort to recognize Pawn Editor as part of the Lilly author group instead of treating its extended attribution string as a separate author entry.
+
 ## [v3.4.1] - 2026-12-26 — Pawn name search
 - Added a name search field above the pawn list in the pawn editor.
 - Searches first name, nickname, surname, full displayed name, and short labels without case sensitivity.

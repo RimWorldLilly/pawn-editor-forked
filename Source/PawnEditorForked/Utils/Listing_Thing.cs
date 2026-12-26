@@ -85,7 +85,7 @@ public class Listing_Thing<T> : Listing_Tree
 
         return;
 
-        bool HideThingDueToSearch(T thing) => SearchFilter.filter.Active && !SearchFilter.filter.Matches(LabelGetter(thing));
+        bool HideThingDueToSearch(T thing) => SearchFilter.filter.Active && !MatchesSearch(thing);
 
         bool HideThingDueToFilter(T thing) => !ActiveFilters.All(lf => lf == null || lf.Matches(thing));
     }
@@ -94,7 +94,7 @@ public class Listing_Thing<T> : Listing_Tree
     {
         var nullable = new Color?();
         var label = LabelGetter(thing);
-        if (!SearchFilter.filter.Matches(label))
+        if (!MatchesSearch(thing))
             nullable = Listing_TreeThingFilter.NoMatchColor;
 
         if (IconDrawer != null)
@@ -142,6 +142,8 @@ public class Listing_Thing<T> : Listing_Tree
 
         EndLine();
     }
+
+    protected virtual bool MatchesSearch(T thing) => SearchFilter.filter.Matches(LabelGetter(thing));
 
     protected virtual bool Visible(T td)
     {

@@ -552,4 +552,7 @@
     <PawnEditor.GearPasted>Pasted gear from {0} onto {PAWN_nameDef}.</PawnEditor.GearPasted>
     <PawnEditor.PasteGear.Confirm>This replaces what {PAWN_nameDef} has there with copies of {0}'s gear. Gear changes can't be undone.</PawnEditor.PasteGear.Confirm>
     <PawnEditor.RimPsyche.Tip>Rimpsyche: edit this pawn's personality in Rimpsyche's own window. Blueprints and duplicates keep the personality.</PawnEditor.RimPsyche.Tip>
+    <PawnEditor.EquipFromInventory>Equip this apparel or weapon from the inventory.</PawnEditor.EquipFromInventory>
+    <PawnEditor.MoveToInventory>Move this equipped item to the inventory.</PawnEditor.MoveToInventory>
+    <PawnEditor.GearTransferFailed>Could not move {0} to the selected gear slot.</PawnEditor.GearTransferFailed>
 </LanguageData>

@@ -1,3 +1,9 @@
+## [v3.4.4] - 2026-12-26 — Search item definitions by Def name
+- Added an optional **Def name** checkbox beside the item search field.
+- When enabled, the apparel and equipment picker matches both the displayed item label and the internal `defName`.
+- Kept the default search behavior unchanged when the option is off, including RimWorld's hidden-item filtering.
+- Added English and Korean labels and tooltips.
+
 ## [v3.4.3] - 2026-12-26 — Move items between inventory and equipped slots
 - Added a two-arrow transfer button immediately to the left of each item's Edit button in the Gear tables.
 - Move apparel and weapons from possessions into the appropriate equipped slot, and move equipped apparel or weapons back into inventory.

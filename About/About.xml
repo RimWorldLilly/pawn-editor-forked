@@ -7,7 +7,7 @@
   <supportedVersions>
     <li>1.7</li>
   </supportedVersions>
-  <modVersion>3.4.2</modVersion>
+  <modVersion>3.4.3</modVersion>
   <modDependencies>
     <li>
       <packageId>brrainz.harmony</packageId>
@@ -32,7 +32,7 @@
     Edit starting pawns, colonists, visitors, prisoners, animals and mechanoids from one interface. The editor brings the most commonly changed pawn data together in dedicated tabs:
 
     • Bio: change a pawn's name, age, gender, backstories, traits, skills, passions, expertise, genes and other identity details. Search and filter the available choices instead of scrolling through every definition.
-    • Gear: manage apparel, weapons, equipment and inventory. Edit item properties, including quality and condition where supported, and work with special equipment such as persona weapons.
+    • Gear: manage apparel, weapons, equipment and inventory. Move stored weapons and apparel into the equipped slots, or move equipped items back into inventory. Edit item properties, including quality and condition where supported, and work with special equipment such as persona weapons.
     • Health: inspect and edit injuries, diseases, implants, prosthetics and other health conditions. Adjust individual hediffs and their properties rather than replacing the whole pawn.
     • Needs: review and adjust a pawn's needs and thoughts.
     • Social: manage relationships and other social information.

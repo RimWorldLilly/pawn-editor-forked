@@ -1,3 +1,10 @@
+## [v3.4.3] - 2026-12-26 — Move items between inventory and equipped slots
+- Added a two-arrow transfer button immediately to the left of each item's Edit button in the Gear tables.
+- Move apparel and weapons from possessions into the appropriate equipped slot, and move equipped apparel or weapons back into inventory.
+- Replaced apparel is preserved in inventory, including when editing starting pawns without a map.
+- Existing primary weapons are moved into inventory when equipping a replacement, and restored if another mod refuses the new weapon.
+- Added English and Korean tooltips and transfer-failure feedback.
+
 ## [v3.4.2] - 2026-12-26 — Mod Options author grouping compatibility
 - Set the About metadata author to `Lilly`, matching the author value used by the other Lilly mods.
 - Kept the original Pawn Editor and upstream fork contributors credited in the About description.

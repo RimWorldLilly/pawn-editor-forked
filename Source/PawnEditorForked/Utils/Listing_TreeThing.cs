@@ -171,7 +171,7 @@ public class Listing_TreeThing : Listing_Thing<ThingDef>
 
         return false;
 
-        bool ThingDefVisibleAndMatches(ThingDef td) => Visible(td) && SearchFilter.filter.Matches(td);
+        bool ThingDefVisibleAndMatches(ThingDef td) => Visible(td) && MatchesSearch(td);
     }
 
     protected override bool MatchesSearch(ThingDef thingDef)

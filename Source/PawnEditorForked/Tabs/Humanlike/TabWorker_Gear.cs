@@ -48,6 +48,7 @@ public class TabWorker_Gear : TabWorker<Pawn>
             new(32),
             new("PawnEditor.Name".Translate(), textAnchor: TextAnchor.MiddleLeft),
             new("PawnEditor.Condition".Translate(), 70),
+            new(24),
             new("PawnEditor.Edit".Translate(), 64),
             new(24)
         };
@@ -77,6 +78,7 @@ public class TabWorker_Gear : TabWorker<Pawn>
                 new(captured.LabelCap, captured.LabelCap.ToCharArray()[0], TextAnchor.MiddleLeft),
                 new(((float)captured.HitPoints / captured.MaxHitPoints).ToStringPercent().Colorize(ColoredText.SubtleGrayColor),
                     captured.HitPoints / captured.MaxHitPoints),
+                new(transferRect => DrawTransferButton(transferRect, pawn, captured, slot)),
                 new(editRect =>
                 {
                     var label = selected ? "PawnEditor.Editing".Translate() : "PawnEditor.Edit".Translate() + "...";
@@ -129,6 +131,189 @@ public class TabWorker_Gear : TabWorker<Pawn>
                 thing.Destroy();
                 break;
         }
+    }
+
+    private static bool CanTransferThing(Pawn pawn, Thing thing, GearSlot slot)
+    {
+        if (pawn?.inventory?.innerContainer == null || thing == null || thing.Destroyed)
+            return false;
+
+        return slot switch
+        {
+            GearSlot.Apparel => thing is Apparel apparel && pawn.apparel?.Contains(apparel) == true,
+            GearSlot.Equipment => thing is ThingWithComps equipment && pawn.equipment?.Contains(equipment) == true,
+            GearSlot.Possession =>
+                pawn.inventory.innerContainer.Contains(thing) &&
+                (thing is Apparel storedApparel && ApparelUtility.HasPartsToWear(pawn, storedApparel.def) ||
+                 thing is ThingWithComps weapon && weapon.def.IsWeapon && weapon.def.equipmentType != EquipmentType.None),
+            _ => false
+        };
+    }
+
+    /// <summary>One button with both arrows: stored apparel/weapons move up into gear; equipped items move down into inventory.</summary>
+    private static void DrawTransferButton(Rect inRect, Pawn pawn, Thing thing, GearSlot slot)
+    {
+        if (!CanTransferThing(pawn, thing, slot))
+            return;
+
+        var buttonRect = inRect.ContractedBy(3f);
+        var atlas = Widgets.ButtonBGAtlas;
+        if (Mouse.IsOver(buttonRect))
+        {
+            atlas = Widgets.ButtonBGAtlasMouseover;
+            if (Input.GetMouseButton(0))
+                atlas = Widgets.ButtonBGAtlasClick;
+        }
+
+        Widgets.DrawAtlas(buttonRect, atlas);
+
+        var arrowSize = Mathf.Min(12f, buttonRect.height * 0.38f, buttonRect.width - 8f);
+        var arrowWidth = arrowSize * TexButton.ReorderUp.width / TexButton.ReorderUp.height;
+        GUI.DrawTexture(new Rect(buttonRect.center.x - arrowWidth / 2f, buttonRect.y + 1f, arrowWidth, arrowSize),
+            TexButton.ReorderUp);
+        GUI.DrawTexture(new Rect(buttonRect.center.x - arrowWidth / 2f, buttonRect.yMax - arrowSize - 1f, arrowWidth, arrowSize),
+            TexButton.ReorderDown);
+
+        var tooltip = slot == GearSlot.Possession
+            ? "PawnEditor.EquipFromInventory".Translate()
+            : "PawnEditor.MoveToInventory".Translate();
+        TooltipHandler.TipRegion(buttonRect, tooltip);
+
+        if (Widgets.ButtonInvisible(buttonRect))
+        {
+            if (!TryTransferThing(pawn, thing, slot))
+            {
+                Messages.Message("PawnEditor.GearTransferFailed".Translate(thing.LabelCap), MessageTypeDefOf.RejectInput, false);
+                return;
+            }
+
+            PawnEditor.RefreshPawnGraphics(pawn);
+            ClearCaches();
+        }
+    }
+
+    private static bool TryTransferThing(Pawn pawn, Thing thing, GearSlot slot)
+    {
+        if (!CanTransferThing(pawn, thing, slot))
+            return false;
+
+        if (slot == GearSlot.Possession)
+        {
+            if (thing is Apparel apparel)
+                return TryEquipApparelFromInventory(pawn, apparel);
+
+            if (thing is ThingWithComps weapon)
+                return TryEquipWeaponFromInventory(pawn, weapon);
+
+            return false;
+        }
+
+        if (slot == GearSlot.Apparel && thing is Apparel wornApparel)
+        {
+            if (!pawn.apparel.Contains(wornApparel))
+                return false;
+
+            pawn.apparel.Remove(wornApparel);
+            if (pawn.inventory.innerContainer.TryAdd(wornApparel, canMergeWithExistingStacks: false))
+                return true;
+
+            // If the inventory refuses the transfer, put the apparel back where it was.
+            pawn.apparel.Wear(wornApparel, dropReplacedApparel: false);
+            return false;
+        }
+
+        if (slot == GearSlot.Equipment && thing is ThingWithComps equippedWeapon)
+        {
+            return pawn.equipment.TryTransferEquipmentToContainer(equippedWeapon, pawn.inventory.innerContainer);
+        }
+
+        return false;
+    }
+
+    private static bool TryEquipApparelFromInventory(Pawn pawn, Apparel apparel)
+    {
+        var inventory = pawn.inventory.innerContainer;
+        if (!inventory.Contains(apparel) || (apparel.Wearer != null && apparel.Wearer != pawn) ||
+            !ApparelUtility.HasPartsToWear(pawn, apparel.def))
+            return false;
+
+        // Move incompatible worn apparel into inventory first. Wear(..., false) would otherwise
+        // detach those items without preserving them, especially on the character-creation screen
+        // where there is no map for the normal drop behavior.
+        var replaced = pawn.apparel.WornApparel
+            .Where(current => !ApparelUtility.CanWearTogether(apparel.def, current.def, pawn.RaceProps.body))
+            .ToList();
+        var movedAside = new List<Apparel>();
+
+        foreach (var current in replaced)
+        {
+            pawn.apparel.Remove(current);
+            if (inventory.TryAdd(current, canMergeWithExistingStacks: false))
+            {
+                movedAside.Add(current);
+                continue;
+            }
+
+            pawn.apparel.Wear(current, dropReplacedApparel: false);
+            RestoreApparelToPawn(pawn, movedAside);
+            return false;
+        }
+
+        if (!inventory.Remove(apparel))
+        {
+            RestoreApparelToPawn(pawn, movedAside);
+            return false;
+        }
+
+        pawn.apparel.Wear(apparel, dropReplacedApparel: false);
+        if (pawn.apparel.Contains(apparel))
+            return true;
+
+        inventory.TryAdd(apparel, canMergeWithExistingStacks: false);
+        RestoreApparelToPawn(pawn, movedAside);
+        return false;
+    }
+
+    private static void RestoreApparelToPawn(Pawn pawn, List<Apparel> apparel)
+    {
+        foreach (var item in apparel)
+        {
+            if (pawn.inventory.innerContainer.Remove(item))
+                pawn.apparel.Wear(item, dropReplacedApparel: false);
+        }
+    }
+
+    private static bool TryEquipWeaponFromInventory(Pawn pawn, ThingWithComps weapon)
+    {
+        var inventory = pawn.inventory.innerContainer;
+        if (!inventory.Contains(weapon) || !weapon.def.IsWeapon || weapon.def.equipmentType == EquipmentType.None)
+            return false;
+
+        // The vanilla equipment tracker has one primary slot. Keep the previous weapon in inventory
+        // while trying the new one, and restore it if another mod refuses the requested equipment.
+        var previousWeapon = pawn.equipment.Primary;
+        if (previousWeapon != null &&
+            !pawn.equipment.TryTransferEquipmentToContainer(previousWeapon, inventory))
+            return false;
+
+        if (!inventory.Remove(weapon))
+        {
+            RestorePreviousWeapon(pawn, inventory, previousWeapon);
+            return false;
+        }
+
+        var outcome = EquipmentPlacement.Equip(pawn, weapon);
+        if (outcome == EquipmentPlacement.Outcome.Equipped)
+            return true;
+
+        RestorePreviousWeapon(pawn, inventory, previousWeapon);
+        return false;
+    }
+
+    private static void RestorePreviousWeapon(Pawn pawn, ThingOwner inventory, ThingWithComps previousWeapon)
+    {
+        if (previousWeapon != null && inventory.Remove(previousWeapon))
+            EquipmentPlacement.Equip(pawn, previousWeapon);
     }
 
     private void DoTables(Rect inRect, Pawn pawn)

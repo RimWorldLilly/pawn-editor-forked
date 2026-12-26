@@ -6,4 +6,7 @@
     <PawnEditor.SearchPawnName>폰 이름 검색...</PawnEditor.SearchPawnName>
     <PawnEditor.ClearPawnSearch>이름 검색 지우기</PawnEditor.ClearPawnSearch>
     <PawnEditor.NoMatchingPawns>일치하는 폰이 없습니다.</PawnEditor.NoMatchingPawns>
+    <PawnEditor.EquipFromInventory>소지품의 의상 또는 무기를 장착합니다.</PawnEditor.EquipFromInventory>
+    <PawnEditor.MoveToInventory>장착한 아이템을 소지품으로 옮깁니다.</PawnEditor.MoveToInventory>
+    <PawnEditor.GearTransferFailed>{0} 아이템을 해당 장비 칸으로 이동하지 못했습니다.</PawnEditor.GearTransferFailed>
 </LanguageData>

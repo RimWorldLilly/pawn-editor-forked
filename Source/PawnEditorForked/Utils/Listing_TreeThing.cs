@@ -25,6 +25,8 @@ public class Listing_TreeThing : Listing_Thing<ThingDef>
 
     private List<ManualGroup> manualGroups = new();
 
+    public bool SearchDefNames { get; set; }
+
     public Listing_TreeThing(List<ThingDef> items, Func<ThingDef, string> labelGetter, Func<ThingDef, string> descGetter = null,
         List<Filter<ThingDef>> filters = null)
         : base(items, labelGetter, descGetter, filters) { }
@@ -80,7 +82,7 @@ public class Listing_TreeThing : Listing_Thing<ThingDef>
 
         bool HideCategoryDueToDisallowed(TreeNode_ThingCategory subCat) => subCat.catDef == ThingCategoryDefOf.Corpses || subCat.catDef.defName == "Unfinished";
 
-        bool HideThingDueToSearch(ThingDef tDef) => !(!SearchFilter.filter.Active | subtreeMatchedSearch) && !SearchFilter.filter.Matches(tDef);
+        bool HideThingDueToSearch(ThingDef tDef) => !(!SearchFilter.filter.Active | subtreeMatchedSearch) && !MatchesSearch(tDef);
     }
 
     private void DoCategory(
@@ -124,7 +126,7 @@ public class Listing_TreeThing : Listing_Thing<ThingDef>
             var groupMatchesSearch = SearchFilter.filter.Active && SearchFilter.filter.Matches(group.Label);
             var visibleThings = group.Things
                 .Where(Visible)
-                .Where(thing => !SearchFilter.filter.Active || groupMatchesSearch || SearchFilter.filter.Matches(LabelGetter(thing)))
+                .Where(thing => !SearchFilter.filter.Active || groupMatchesSearch || MatchesSearch(thing))
                 .ToList();
             if (visibleThings.Count == 0)
                 continue;
@@ -170,6 +172,17 @@ public class Listing_TreeThing : Listing_Thing<ThingDef>
         return false;
 
         bool ThingDefVisibleAndMatches(ThingDef td) => Visible(td) && SearchFilter.filter.Matches(td);
+    }
+
+    protected override bool MatchesSearch(ThingDef thingDef)
+    {
+        if (thingDef == null)
+            return false;
+
+        // Keep vanilla's hidden-item check while optionally extending the query to the internal defName.
+        return SearchFilter.filter.Matches(thingDef) ||
+               (SearchDefNames && !Find.HiddenItemsManager.Hidden(thingDef) &&
+                SearchFilter.filter.Matches(thingDef.defName));
     }
 
     private bool CategoryMatches(TreeNode_ThingCategory node) => SearchFilter.filter.Matches(node.catDef.label);

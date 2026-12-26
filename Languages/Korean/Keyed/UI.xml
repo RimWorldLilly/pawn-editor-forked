@@ -11,4 +11,8 @@
     <PawnEditor.GearTransferFailed>{0} 아이템을 해당 장비 칸으로 이동하지 못했습니다.</PawnEditor.GearTransferFailed>
     <PawnEditor.SearchDefName>Def 이름</PawnEditor.SearchDefName>
     <PawnEditor.SearchDefName.Desc>표시 이름뿐 아니라 내부 ThingDef 이름(defName)도 검색합니다.</PawnEditor.SearchDefName.Desc>
+    <PawnEditor.ApparelCategories>의류 카테고리</PawnEditor.ApparelCategories>
+    <PawnEditor.AllApparel>전체 의류</PawnEditor.AllApparel>
+    <PawnEditor.ApparelItems>의류 항목 ({0})</PawnEditor.ApparelItems>
+    <PawnEditor.NoMatchingApparel>검색 및 필터 조건에 맞는 의류가 없습니다.</PawnEditor.NoMatchingApparel>
 </LanguageData>

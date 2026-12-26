@@ -52,6 +52,27 @@ public class Listing_TreeThing : Listing_Thing<ThingDef>
         manualGroups = groups?.Where(group => !group.Things.NullOrEmpty()).ToList() ?? new();
     }
 
+    public IReadOnlyList<ManualGroup> ManualGroups => manualGroups;
+
+    public List<ThingDef> GetVisibleThingsForCategory(TreeNode_ThingCategory node)
+    {
+        return node?.catDef == null ? new() : GetVisibleThings(node.catDef.DescendantThingDefs);
+    }
+
+    public List<ThingDef> GetVisibleThingsForManualGroup(ManualGroup group)
+    {
+        return group == null ? new() : GetVisibleThings(group.Things);
+    }
+
+    private List<ThingDef> GetVisibleThings(IEnumerable<ThingDef> source)
+    {
+        return source
+            .Where(thing => thing != null && Visible(thing))
+            .Where(thing => !SearchFilter.filter.Active || MatchesSearch(thing))
+            .Distinct()
+            .ToList();
+    }
+
     public void SetManualGroupsOpen(int openMask, bool open)
     {
         foreach (var group in manualGroups)

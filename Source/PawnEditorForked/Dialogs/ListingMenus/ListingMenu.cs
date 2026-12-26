@@ -107,7 +107,7 @@ public class ListingMenu<T> : Window, IMinWindowSize
     protected virtual string NextLabel { get; }
 
     public override Vector2 InitialSize => new(400f, 600f);
-    private static Vector2 WideSize => new(800f, 600f);
+    protected virtual Vector2 WideSize => new(InitialSize.x + 400f, InitialSize.y);
 
 
     public override void DoWindowContents(Rect inRect)
@@ -186,7 +186,7 @@ public class ListingMenu<T> : Window, IMinWindowSize
         Listing.DrawSearchBar(inRect);
     }
 
-    private void DrawListing(Rect inRect)
+    protected virtual void DrawListing(Rect inRect)
     {
         Widgets.DrawMenuSection(inRect);
         if (TreeNodeThingCategory != null)

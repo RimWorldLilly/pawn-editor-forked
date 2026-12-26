@@ -557,4 +557,8 @@
     <PawnEditor.GearTransferFailed>Could not move {0} to the selected gear slot.</PawnEditor.GearTransferFailed>
     <PawnEditor.SearchDefName>Def name</PawnEditor.SearchDefName>
     <PawnEditor.SearchDefName.Desc>Also match the internal ThingDef name (defName), in addition to the displayed item name.</PawnEditor.SearchDefName.Desc>
+    <PawnEditor.ApparelCategories>Apparel categories</PawnEditor.ApparelCategories>
+    <PawnEditor.AllApparel>All apparel</PawnEditor.AllApparel>
+    <PawnEditor.ApparelItems>Apparel items ({0})</PawnEditor.ApparelItems>
+    <PawnEditor.NoMatchingApparel>No apparel matches the current search and filters.</PawnEditor.NoMatchingApparel>
 </LanguageData>

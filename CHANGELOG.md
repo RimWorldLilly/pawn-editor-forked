@@ -1,3 +1,10 @@
+## [v3.5.0] - 2026-12-26 — Apparel picker category sidebar and visual grid
+- Replaced the apparel picker’s narrow tree list with a wider, resizable two-pane layout.
+- Added a left category sidebar, including the existing fallback groups, and a right-side grid of apparel previews.
+- Kept label search, optional internal Def-name search, mod-source and apparel filters, tooltips, selection, and the existing Add/Close actions.
+- Kept the redesigned layout exclusive to apparel selection; equipment and other item pickers retain their existing list layout.
+- Added English and Korean labels for the new sections and empty-search state.
+
 ## [v3.4.4] - 2026-12-26 — Search item definitions by Def name
 - Added an optional **Def name** checkbox beside the item search field.
 - When enabled, the apparel and equipment picker matches both the displayed item label and the internal `defName`.

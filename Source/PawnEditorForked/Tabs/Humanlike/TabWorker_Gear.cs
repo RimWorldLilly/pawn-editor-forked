@@ -28,6 +28,16 @@ public class TabWorker_Gear : TabWorker<Pawn>
     private float previewZoom = 1.35f;
     private Vector2 scrollPos;
 
+    // Armor stats can trigger every active gene's StatPart logic. The Gear tab is drawn every GUI
+    // frame, so cache the summary briefly and invalidate it immediately after gear edits.
+    private const float OverallArmorCacheSeconds = 1f;
+    private static Pawn overallArmorCachePawn;
+    private static float overallArmorCacheExpiresAt;
+    private static float overallArmorSharpCache;
+    private static float overallArmorBluntCache;
+    private static float overallArmorHeatCache;
+    private static bool overallArmorCacheValid;
+
     public override void Initialize()
     {
         base.Initialize();
@@ -40,6 +50,7 @@ public class TabWorker_Gear : TabWorker<Pawn>
     {
         editSession?.Cancel();
         editSession = null;
+        InvalidateOverallArmorCache();
     }
 
     private List<UITable<Pawn>.Heading> GetHeadings() =>
@@ -113,6 +124,13 @@ public class TabWorker_Gear : TabWorker<Pawn>
         apparelTable?.ClearCache();
         equipmentTable?.ClearCache();
         possessionsTable?.ClearCache();
+        InvalidateOverallArmorCache();
+    }
+
+    private static void InvalidateOverallArmorCache()
+    {
+        overallArmorCacheValid = false;
+        overallArmorCachePawn = null;
     }
 
     private static void DeleteTrackedThing(Pawn pawn, Thing thing, GearSlot slot)
@@ -460,26 +478,60 @@ public class TabWorker_Gear : TabWorker<Pawn>
 
     private static void DrawOverallArmor(Listing_Standard listing, Pawn pawn, StatDef stat, string label)
     {
-        var num = 0f;
-        var num2 = Mathf.Clamp01(pawn.GetStatValue(stat) / 2f);
+        EnsureOverallArmorCache(pawn);
+        var value = stat == StatDefOf.ArmorRating_Sharp ? overallArmorSharpCache
+            : stat == StatDefOf.ArmorRating_Blunt ? overallArmorBluntCache
+            : overallArmorHeatCache;
+        listing.LabelDouble(label.Truncate(120), value.ToStringPercent());
+    }
+
+    private static void EnsureOverallArmorCache(Pawn pawn)
+    {
+        var now = Time.realtimeSinceStartup;
+        if (overallArmorCacheValid && overallArmorCachePawn == pawn && now < overallArmorCacheExpiresAt)
+            return;
+
+        var sharp = CalculateOverallArmor(pawn, StatDefOf.ArmorRating_Sharp);
+        var blunt = CalculateOverallArmor(pawn, StatDefOf.ArmorRating_Blunt);
+        var heat = CalculateOverallArmor(pawn, StatDefOf.ArmorRating_Heat);
+
+        overallArmorSharpCache = sharp;
+        overallArmorBluntCache = blunt;
+        overallArmorHeatCache = heat;
+        overallArmorCachePawn = pawn;
+        overallArmorCacheExpiresAt = now + OverallArmorCacheSeconds;
+        overallArmorCacheValid = true;
+    }
+
+    private static float CalculateOverallArmor(Pawn pawn, StatDef stat)
+    {
+        var total = 0f;
+        var pawnArmor = Mathf.Clamp01(pawn.GetStatValue(stat) / 2f);
         var allParts = pawn.RaceProps.body.AllParts;
         var wornApparel = pawn.apparel?.WornApparel;
-        foreach (var part in allParts)
-        {
-            var num3 = 1f - num2;
-            if (wornApparel != null)
-                foreach (var apparel in wornApparel)
-                    if (apparel.def.apparel.CoversBodyPart(part))
-                    {
-                        var num4 = Mathf.Clamp01(apparel.GetStatValue(stat) / 2f);
-                        num3 *= 1f - num4;
-                    }
 
-            num += part.coverageAbs * (1f - num3);
+        // The previous loop recalculated an apparel StatWorker value once for every body part
+        // that item covered. Its value is constant for this stat calculation, so calculate once.
+        List<(Apparel apparel, float value)> apparelArmor = null;
+        if (wornApparel != null && wornApparel.Count > 0)
+        {
+            apparelArmor = new List<(Apparel apparel, float value)>(wornApparel.Count);
+            foreach (var apparel in wornApparel)
+                apparelArmor.Add((apparel, Mathf.Clamp01(apparel.GetStatValue(stat) / 2f)));
         }
 
-        num = Mathf.Clamp(num * 2f, 0f, 2f);
-        listing.LabelDouble(label.Truncate(120), num.ToStringPercent());
+        foreach (var part in allParts)
+        {
+            var remaining = 1f - pawnArmor;
+            if (apparelArmor != null)
+                foreach (var entry in apparelArmor)
+                    if (entry.apparel.def.apparel.CoversBodyPart(part))
+                        remaining *= 1f - entry.value;
+
+            total += part.coverageAbs * (1f - remaining);
+        }
+
+        return Mathf.Clamp(total * 2f, 0f, 2f);
     }
 
     private void DoBottomOptions(Rect inRect, Pawn pawn)

@@ -31,6 +31,10 @@ public static partial class PawnEditor
         var viewRect = new Rect(0, 0, inRect.width, contentHeight);
         inRect.xMax += Layout.ScrollBarWidth;
         Widgets.BeginScrollView(inRect, ref pawnListScrollPos, viewRect);
+        // Portrait rendering is expensive. Only draw rows intersecting the viewport, with one
+        // row of preload margin so scrolling does not expose an empty portrait for a frame.
+        var visibleTop = pawnListScrollPos.y - PawnRowHeight;
+        var visibleBottom = pawnListScrollPos.y + inRect.height + PawnRowHeight;
         if (allowReorder && onReorder != null && Event.current.type == EventType.Repaint)
             reorderableGroupID = NewPawnReorderGroup(pawns, onReorder, viewRect);
 
@@ -43,8 +47,13 @@ public static partial class PawnEditor
         {
             for (var i = 0; i < pawns.Count; i++)
             {
-                DrawSectionHeader(ref viewRect, sections[i]);
-                DrawPawnRow(ref viewRect, pawns[i], allowReorder);
+                DrawSectionHeader(ref viewRect, sections[i], visibleTop, visibleBottom);
+                // Rows are laid out from top to bottom. Once the next row starts below the
+                // viewport there is no reason to visit the rest of the list this frame.
+                if (viewRect.yMin >= visibleBottom)
+                    break;
+
+                DrawPawnRow(ref viewRect, pawns[i], allowReorder, visibleTop, visibleBottom);
             }
         }
 
@@ -79,17 +88,19 @@ public static partial class PawnEditor
             onReorder(item, from, to);
         }, ReorderableDirection.Vertical, viewRect, -1f, null, false);
 
-    private static void DrawSectionHeader(ref Rect viewRect, string header)
+    private static void DrawSectionHeader(ref Rect viewRect, string header, float visibleTop, float visibleBottom)
     {
         if (header == null || !Layout.TryTakeTop(ref viewRect, SectionHeaderHeight, out var row)) return;
+        if (row.yMax <= visibleTop || row.yMin >= visibleBottom) return;
 
         using (new TextBlock(GameFont.Tiny))
             Widgets.Label(row, header);
     }
 
-    private static void DrawPawnRow(ref Rect viewRect, Pawn pawn, bool allowReorder)
+    private static void DrawPawnRow(ref Rect viewRect, Pawn pawn, bool allowReorder, float visibleTop, float visibleBottom)
     {
         if (!Layout.TryTakeTop(ref viewRect, PawnRowHeight, out var row)) return;
+        if (row.yMax <= visibleTop || row.yMin >= visibleBottom) return;
 
         var card = row.ContractedBy(2, 3);
         Widgets.DrawOptionBackground(card, !showFactionInfo && selectedPawn == pawn);

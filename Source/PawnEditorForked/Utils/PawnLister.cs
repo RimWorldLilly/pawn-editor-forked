@@ -16,6 +16,7 @@ public class PawnListerBase
 {
     private static readonly List<PawnListerBase> allLists = new();
     private readonly List<Pawn> pawns = new();
+    private readonly HashSet<Pawn> pawnSet = new();
     private PawnCategory category;
     private Faction faction;
     private bool inited;
@@ -79,12 +80,18 @@ public class PawnListerBase
 
 
     /// <summary>Adds a pawn to the list, skipping duplicates.</summary>
+    protected bool AddPawnToCache(Pawn pawn)
+    {
+        if (!pawnSet.Add(pawn))
+            return false;
+
+        pawns.Add(pawn);
+        return true;
+    }
+
     protected virtual void AddPawn(object location, Pawn pawn)
     {
-        if (pawns.Contains(pawn) is false)
-        {
-            pawns.Add(pawn);
-        }
+        AddPawnToCache(pawn);
     }
 
     protected void CheckInited()
@@ -101,6 +108,7 @@ public class PawnListerBase
     public virtual void ClearCache()
     {
         pawns.Clear();
+        pawnSet.Clear();
         faction = null;
         category = PawnCategory.All;
         inited = false;
@@ -146,9 +154,12 @@ public class PawnLister : PawnListerBase
 
     protected override void AddPawn(object location, Pawn pawn)
     {
+        // Keep the location and section arrays in lockstep with the de-duplicated pawn list.
+        if (!AddPawnToCache(pawn))
+            return;
+
         locations.Add(location);
         sections.Add(null);
-        base.AddPawn(location, pawn);
     }
 
     /// <summary>Handles drag-and-drop reordering in the pawn list, including teleportation between locations.</summary>

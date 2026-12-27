@@ -9,6 +9,7 @@ namespace PawnEditor
         public static IEnumerable<Faction> GetAllFactionsContainingAtLeastOneHumanLike()
         {
             List<Faction> existingFactions = new List<Faction>();
+            HashSet<Faction> seenFactions = new HashSet<Faction>();
 
             foreach (var pawn in PawnsFinder.All_AliveOrDead)
             {
@@ -17,10 +18,8 @@ namespace PawnEditor
 
                 if (pawn.Faction != null)
                 {
-                    if (!existingFactions.Contains(pawn.Faction))
-                    {
+                    if (seenFactions.Add(pawn.Faction))
                         existingFactions.Add(pawn.Faction);
-                    }
                 }
                 
             }
@@ -30,6 +29,7 @@ namespace PawnEditor
         public static List<Pawn> GetHumanPawnsWithoutFaction()
         {
             List<Pawn> pawnsWithoutFaction = new List<Pawn>();
+            HashSet<Pawn> seenPawns = new HashSet<Pawn>();
 
             foreach (var pawn in PawnsFinder.All_AliveOrDead)
             {
@@ -39,10 +39,8 @@ namespace PawnEditor
                 if ((pawn.Faction == null || pawn.Faction == default) && pawn.Faction != Find.FactionManager.ofPlayer)
                 {
 
-                    if (!pawnsWithoutFaction.Contains(pawn))
-                    {
+                    if (seenPawns.Add(pawn))
                         pawnsWithoutFaction.Add(pawn);
-                    }
                 }
             }
 
@@ -52,16 +50,15 @@ namespace PawnEditor
         public static List<Pawn> GetAllPawnsWithoutFaction()
         {
             List<Pawn> pawnsWithoutFaction = new List<Pawn>();
+            HashSet<Pawn> seenPawns = new HashSet<Pawn>();
 
             foreach (var pawn in PawnsFinder.All_AliveOrDead)
             {
                 if ((pawn.Faction == null || pawn.Faction == default) && pawn.Faction != Find.FactionManager.ofPlayer)
                 {
 
-                    if (!pawnsWithoutFaction.Contains(pawn))
-                    {
+                    if (seenPawns.Add(pawn))
                         pawnsWithoutFaction.Add(pawn);
-                    }
                 }
             }
 

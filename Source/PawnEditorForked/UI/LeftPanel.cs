@@ -101,9 +101,18 @@ public static partial class PawnEditor
 
     private static void FilterPawnList(PawnListView list, out List<Pawn> pawns, out List<string> sections)
     {
+        var query = pawnListSearch?.Trim();
+        if (query.NullOrEmpty())
+        {
+            // The unfiltered view can use the cached source lists directly. Rebuilding two lists
+            // every GUI event creates avoidable garbage for large colonies.
+            pawns = list.Pawns;
+            sections = list.Sections;
+            return;
+        }
+
         pawns = new List<Pawn>();
         sections = new List<string>();
-        var query = pawnListSearch?.Trim();
         var currentSection = (string)null;
         var currentSectionStart = -1;
         var lastVisibleSectionStart = int.MinValue;
@@ -309,14 +318,9 @@ public static partial class PawnEditor
 
     private static PawnListView InGamePawnList()
     {
+        // RecachePawnListWithNoFactionPawns already builds this list when the faction changes.
+        // Re-running PawnsFinder.All_AliveOrDead here would scan the entire world every frame.
         var (pawns, sections, _) = PawnList.GetLists();
-        if (selectedFaction == null)
-        {
-            pawns = PawnEditor_PawnsFinder.GetHumanPawnsWithoutFaction();
-            if (!pawns.Any())
-                sections = new();
-        }
-
         return new PawnListView(pawns, sections, PawnList.OnReorder);
     }
 

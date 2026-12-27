@@ -21,7 +21,7 @@ Pawn Editor lets you edit your colonists, starting pawns and NPCs from one windo
 - **Save and load pawns (blueprints)** with all their mod data, using RimWorld's own save system. Missing mods are skipped instead of crashing, so blueprints can be shared between mod lists.
 - **Portable colonies**: save every pawn of a colony and bring them into another game.
 - **Duplicate pawns** with gear, hediffs, psycasts, relations and memories.
-- **Move weapons and apparel between inventory and equipped slots** directly from the Gear lists.
+- **Move weapons and apparel between inventory and equipped slots** directly from the Gear lists, with vanilla apparel ordering and equip/unequip notifications preserved.
 - **Browse apparel in a dedicated wide picker** with a left-side category tree, visual item tiles, search, and the existing filters.
 - **Search apparel and equipment by internal Def name** with an optional toggle beside the item search field.
 - **Appearance editor** with live preview, a right-side searchable mod list with per-mod option counts, cosmetic genes, gradient hair and fur.

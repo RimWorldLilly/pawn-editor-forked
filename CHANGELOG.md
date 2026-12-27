@@ -9,6 +9,7 @@
 - Skip rebuilding filtered pawn and section lists when the search field is empty.
 - Use hash-based duplicate detection while building pawn lists, avoiding repeated linear scans and keeping location/section arrays aligned.
 - Cache the Gear tab's overall armor summary briefly and evaluate each apparel armor stat once per item instead of once per covered body part.
+- Updated the README version indicator to v3.5.3.
 
 ## [v3.5.1] - 2026-12-27 — Notify RimWorld after Gear apparel changes
 - Added the vanilla `Notify_ApparelAdded` call after Pawn Editor equips apparel through the Gear inventory-transfer and item-edit preview paths.

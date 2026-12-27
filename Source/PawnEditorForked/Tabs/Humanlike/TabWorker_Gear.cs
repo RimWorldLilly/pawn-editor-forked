@@ -121,6 +121,7 @@ public class TabWorker_Gear : TabWorker<Pawn>
         {
             case GearSlot.Apparel when thing is Apparel apparel && pawn.apparel.Contains(apparel):
                 pawn.apparel.Remove(apparel);
+                pawn.apparel.Notify_ApparelRemoved(apparel);
                 apparel.Destroy();
                 break;
             case GearSlot.Equipment when thing is ThingWithComps equipment && pawn.equipment.Contains(equipment):
@@ -215,10 +216,13 @@ public class TabWorker_Gear : TabWorker<Pawn>
 
             pawn.apparel.Remove(wornApparel);
             if (pawn.inventory.innerContainer.TryAdd(wornApparel, canMergeWithExistingStacks: false))
+            {
+                pawn.apparel.Notify_ApparelRemoved(wornApparel);
                 return true;
+            }
 
             // If the inventory refuses the transfer, put the apparel back where it was.
-            pawn.apparel.Wear(wornApparel, dropReplacedApparel: false);
+            WearApparelAndNotify(pawn, wornApparel);
             return false;
         }
 
@@ -228,6 +232,16 @@ public class TabWorker_Gear : TabWorker<Pawn>
         }
 
         return false;
+    }
+
+    private static void WearApparelAndNotify(Pawn pawn, Apparel apparel)
+    {
+        if (pawn?.apparel == null || apparel == null)
+            return;
+
+        pawn.apparel.Wear(apparel, dropReplacedApparel: false);
+        if (pawn.apparel.Contains(apparel))
+            pawn.apparel.Notify_ApparelAdded(apparel);
     }
 
     private static bool TryEquipApparelFromInventory(Pawn pawn, Apparel apparel)
@@ -250,11 +264,12 @@ public class TabWorker_Gear : TabWorker<Pawn>
             pawn.apparel.Remove(current);
             if (inventory.TryAdd(current, canMergeWithExistingStacks: false))
             {
+                pawn.apparel.Notify_ApparelRemoved(current);
                 movedAside.Add(current);
                 continue;
             }
 
-            pawn.apparel.Wear(current, dropReplacedApparel: false);
+            WearApparelAndNotify(pawn, current);
             RestoreApparelToPawn(pawn, movedAside);
             return false;
         }
@@ -265,7 +280,7 @@ public class TabWorker_Gear : TabWorker<Pawn>
             return false;
         }
 
-        pawn.apparel.Wear(apparel, dropReplacedApparel: false);
+        WearApparelAndNotify(pawn, apparel);
         if (pawn.apparel.Contains(apparel))
             return true;
 
@@ -279,7 +294,7 @@ public class TabWorker_Gear : TabWorker<Pawn>
         foreach (var item in apparel)
         {
             if (pawn.inventory.innerContainer.Remove(item))
-                pawn.apparel.Wear(item, dropReplacedApparel: false);
+                WearApparelAndNotify(pawn, item);
         }
     }
 
@@ -1232,6 +1247,7 @@ public class TabWorker_Gear : TabWorker<Pawn>
                 case GearSlot.Apparel when original is Apparel apparel && Pawn.apparel.Contains(apparel):
                     detachedApparel.Add(new(apparel, ApparelWearingState.Capture(Pawn, apparel)));
                     Pawn.apparel.Remove(apparel);
+                    Pawn.apparel.Notify_ApparelRemoved(apparel);
                     break;
                 case GearSlot.Apparel when original == null:
                     foreach (var worn in Pawn.apparel.WornApparel
@@ -1240,6 +1256,7 @@ public class TabWorker_Gear : TabWorker<Pawn>
                     {
                         detachedApparel.Add(new(worn, ApparelWearingState.Capture(Pawn, worn)));
                         Pawn.apparel.Remove(worn);
+                        Pawn.apparel.Notify_ApparelRemoved(worn);
                     }
                     break;
                 case GearSlot.Equipment when original is ThingWithComps equipment && Pawn.equipment.Contains(equipment):

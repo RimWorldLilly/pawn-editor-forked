@@ -1,3 +1,9 @@
+## [v3.5.1] - 2026-12-27 — Notify RimWorld after Gear apparel changes
+- Added the vanilla `Notify_ApparelAdded` call after Pawn Editor equips apparel through the Gear inventory-transfer and item-edit preview paths.
+- Added `Notify_ApparelRemoved` when equipped apparel is moved to inventory, deleted, or temporarily detached for preview.
+- This restores vanilla worn-apparel draw-order sorting, render-tree invalidation, apparel ability notifications, and equip/unequip callbacks.
+- Kept the existing deferred portrait and map-atlas refresh; it remains responsible for the editor's cached preview and does not replace apparel-tracker notifications.
+
 ## [v3.5.0] - 2026-12-26 — Apparel picker category sidebar and visual grid
 - Replaced the apparel picker’s narrow tree list with a wider, resizable two-pane layout.
 - Added a left category sidebar, including the existing fallback groups, and a right-side grid of apparel previews.

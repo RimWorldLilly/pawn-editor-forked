@@ -62,6 +62,8 @@ public readonly struct ApparelWearingState
         if (pawn?.apparel == null || apparel == null) return;
 
         pawn.apparel.Wear(apparel, dropReplacedApparel: false, locked: Locked);
+        if (pawn.apparel.Contains(apparel))
+            pawn.apparel.Notify_ApparelAdded(apparel);
 
         // Pawns without an outfit tracker (some modded races, animals in apparel mods) simply have
         // nowhere to record "forced"; there is nothing to lose in that case.

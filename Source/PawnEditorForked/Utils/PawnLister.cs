@@ -51,14 +51,16 @@ public class PawnListerBase
         ClearCache();
         this.faction = default;
         this.category = PawnCategory.Humans;
-        foreach (var map in Find.Maps) AddLocation(map, map.mapPawns.AllPawns);
+        foreach (var map in Find.Maps)
+            AddLocation(map, map.mapPawns.AllPawns.Where(static pawn => pawn?.Faction == null));
 
-        foreach (var caravan in Find.WorldObjects.Caravans) AddLocation(caravan, caravan.PawnsListForReading);
+        foreach (var caravan in Find.WorldObjects.Caravans)
+            AddLocation(caravan, caravan.PawnsListForReading.Where(static pawn => pawn?.Faction == null));
 
         AddLocation(Find.World, PawnEditor_PawnsFinder.GetHumanPawnsWithoutFaction());
         if (Find.GameInitData?.startingAndOptionalPawns != null)
         {
-            AddLocation(Find.World, Find.GameInitData.startingAndOptionalPawns);
+            AddLocation(Find.World, Find.GameInitData.startingAndOptionalPawns.Where(static pawn => pawn?.Faction == null));
         }
         inited = true;
     }

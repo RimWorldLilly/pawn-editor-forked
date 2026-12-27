@@ -33,6 +33,7 @@ public static partial class PawnEditor
         // out the screen (measured at ~4.4s / 165k objects on a heavy modlist). Recaching the pawn
         // LIST does not change any pawn's appearance, so there's nothing to invalidate wholesale;
         // at most the freshly-selected pawn needs a refresh.
+        needToRecacheNullFactionPawns = false;
         InvalidateSelectedPawnPortrait();
     }
 

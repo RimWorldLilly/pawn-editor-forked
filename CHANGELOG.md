@@ -1,3 +1,7 @@
+## [v3.5.3] - 2026-12-27 — Preserve the no-faction pawn filter in the cached list
+- Filter cached map and caravan entries to pawns without a faction, matching the no-faction view's previous contents.
+- Clear the no-faction recache flag after a successful refresh so the next GUI frame does not immediately repeat the scan.
+
 ## [v3.5.2] - 2026-12-27 — Pawn editor performance
 ### Performance
 - Pawn list portraits and row controls are drawn only for rows near the visible scroll viewport; off-screen pawns no longer trigger portrait rendering every frame.

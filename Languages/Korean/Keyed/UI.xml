@@ -19,4 +19,5 @@
     <PawnEditor.NoMatchingApparel>검색 및 필터 조건에 맞는 의류가 없습니다.</PawnEditor.NoMatchingApparel>
     <PawnEditor.TitleSandbox.Title>독립 폰 편집기</PawnEditor.TitleSandbox.Title>
     <PawnEditor.TitleSandbox.Initializing>폰 편집기 준비 중...</PawnEditor.TitleSandbox.Initializing>
+    <PawnEditor.Apply>적용</PawnEditor.Apply>
 </LanguageData>

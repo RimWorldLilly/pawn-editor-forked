@@ -25,7 +25,8 @@ public class ListingMenu_Xenotypes : ListingMenu<XenotypeDef>
         x => GetTooltip(x),
         DrawXenotypeIcon,
         null,
-        pawn)
+        pawn,
+        nextLabel: "PawnEditor.Apply".Translate().ToString())
     {
         _pawn = pawn;
         _onSelected = onSelected;

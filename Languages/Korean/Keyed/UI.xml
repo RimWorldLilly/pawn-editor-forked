@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <LanguageData>
     <PawnEditor.TitleSandbox.Open>폰 편집기 열기</PawnEditor.TitleSandbox.Open>
+    <PawnEditor.InGameMenu.Open>폰 편집기 열기</PawnEditor.InGameMenu.Open>
+    <PawnEditor.InGameMenu.Open.Desc>현재 게임의 폰을 편집합니다.</PawnEditor.InGameMenu.Open.Desc>
     <PawnEditor.OpenEditor.TitleSandbox>기본 폰 한 명으로 독립 편집기를 엽니다. 행성, 월드맵, 정착지는 생성하지 않습니다. 닫으면 타이틀 화면으로 돌아갑니다.</PawnEditor.OpenEditor.TitleSandbox>
     <PawnEditor.All>전체</PawnEditor.All>
     <PawnEditor.AppearanceMods>모드 ({0})</PawnEditor.AppearanceMods>

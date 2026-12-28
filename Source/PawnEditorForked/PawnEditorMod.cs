@@ -38,6 +38,15 @@ public class PawnEditorMod : Mod
             order: 90,
             isVisible: () => PawnEditorTitleSandbox.CanOpenFromTitleScreen);
 
+        // Place the in-game editor at the top of the vanilla pause menu.
+        InGameMenuButtonRegistry.RegisterBefore(
+            "Save".Translate().ToString(),
+            id: "Lilly.PawnEditor.InGame.Open",
+            label: "PawnEditor.InGameMenu.Open".Translate().ToString(),
+            action: OpenInGameEditor,
+            tooltip: "PawnEditor.InGameMenu.Open.Desc".Translate(),
+            order: int.MinValue);
+
         _hotkeyService = new PawnEditorHotkeyService();
         _settingsDrawer = new PawnEditorSettingsDrawer(_hotkeyService);
         _harmonyBootstrap = new PawnEditorHarmony(Harm);

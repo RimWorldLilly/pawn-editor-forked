@@ -1,3 +1,8 @@
+## [v3.5.5] - 2026-12-28 — Put Pawn Editor at the top of the in-game menu
+- Register the in-game editor action through `InGameMenuButtonRegistry.RegisterBefore`, immediately before the vanilla Save option, with the highest registration priority.
+- Reuse the existing `OpenInGameEditor` entry point and add English and Korean button labels and tooltips.
+- Keep the title-screen standalone editor button unchanged.
+
 ## [v3.5.4] - 2026-12-28 — Use the shared Lilly Framework title-menu renderer
 - Register the standalone title-screen Pawn Editor action through `MainMenuButtonRegistry.RegisterBefore`, placing it in the shared primary option list immediately before the vanilla Mods button.
 - Remove Pawn Editor's separate `MainMenuDrawer.DoMainMenuControls` and `OptionListingUtility.DrawOptionListing` Harmony patches so it no longer replaces the shared title-menu layout or scroll view.

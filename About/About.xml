@@ -7,7 +7,7 @@
   <supportedVersions>
     <li>1.7</li>
   </supportedVersions>
-  <modVersion>3.5.153</modVersion>
+  <modVersion>3.5.154</modVersion>
   <modDependencies>
     <li>
       <packageId>Lilly.Framework</packageId>
@@ -64,18 +64,18 @@
 
     Pawn Editor is designed to work with modded pawn definitions and content. Many ordinary modded traits, backstories, genes, items and appearance options can appear in the editor without a dedicated integration. Additional compatibility layers handle more involved systems. Supported integrations include Humanoid Alien Races, Vanilla Skills Expanded, Vanilla Psycasts Expanded, Vanilla Aspirations Expanded, Facial Animations, Vanilla Races Expanded - Android, Character Development, Life Lessons, Progression: Education, Trauma and Integrity, Gradient Hair, Anthrosonae, Mechanoid Upgrades, Bionic Modularity, Modular Modules and Tactical Groups. Availability depends on the relevant mod and DLC being installed.
 
-    The editor can be opened from the character-creation interface or, during a game, through Pawn Editor controls in Mod Options, its controls hotkey, the Developer Mode menu, or the selected pawn's Edit gizmo. Harmony is required.
+    The editor can be opened from the character-creation interface or, during a game, through the first option in the in-game Menu, Pawn Editor controls in Mod Options, its controls hotkey, the Developer Mode menu, or the selected pawn's Edit gizmo. Harmony is required.
 
     QUICK START / 빠른 사용
 
     • During character creation, use the **Pawn Editor** button at the bottom of the starting-pawn screen. The vanilla character editor is replaced only when **Override vanilla window** is enabled; otherwise the separate button is shown.
-    • During a loaded game, open **Options > Mod Settings > Pawn Editor** and use **폰 편집기 열기**. You can also assign the editor hotkey in Options > Controls, use Dev Mode > Debug Actions > Pawn Editor > Open Pawn Editor, or use the selected pawn's **Edit** gizmo when enabled.
+    • During a loaded game, choose **Open Pawn Editor** at the very top of the in-game Menu. You can also open it through **Options > Mod Settings > Pawn Editor**, assign the editor hotkey in Options > Controls, use Dev Mode > Debug Actions > Pawn Editor > Open Pawn Editor, or use the selected pawn's **Edit** gizmo when enabled.
     • From the main title screen, use the Pawn Editor button immediately before the vanilla Mods button. Lilly Framework provides the shared button list, layout and scrolling. This opens a standalone pre-game pawn-editing session; it does not create a planet, map or save.
     • Enable **In-game dev button** to add the editor button to the Developer Mode toolbar, **Show edit gizmo** to add the selected pawn's Edit command, and **Pause while editor is open** to keep the game paused while the overlay is open.
 
     빠른 사용:
     • 새 게임의 시작 폰 설정 화면 아래쪽에 있는 **폰 편집기** 버튼으로 편집기를 엽니다. **Override vanilla window**를 켜면 기본 캐릭터 편집 화면을 대체하고, 끄면 별도 버튼이 표시됩니다.
-    • 게임을 불러온 뒤 **옵션 > 모드 설정 > Pawn Editor**에서 **폰 편집기 열기**를 누릅니다. 옵션 > 조작에서 단축키를 지정하거나, 개발자 모드의 Debug Actions에서 Pawn Editor > Open Pawn Editor를 실행해도 됩니다. 설정했다면 선택한 폰의 **Edit** 기즈모로도 열 수 있습니다.
+    • 게임을 불러온 뒤 인게임 메뉴의 최상단 **폰 편집기 열기**를 누릅니다. **옵션 > 모드 설정 > Pawn Editor**에서도 열 수 있으며, 옵션 > 조작에서 단축키를 지정하거나 개발자 모드의 Debug Actions에서 Pawn Editor > Open Pawn Editor를 실행해도 됩니다. 설정했다면 선택한 폰의 **Edit** 기즈모로도 열 수 있습니다.
     • 메인 타이틀 화면에서는 바닐라 모드 버튼 바로 앞의 **폰 편집기** 버튼으로 독립형 시작 폰 편집 세션을 열 수 있습니다. 버튼 목록·배치·스크롤은 Lilly Framework가 통합 관리하며, 행성·맵·세이브를 생성하지 않습니다.
     • **In-game dev button**, **Show edit gizmo**, **Pause while editor is open**으로 개발자 도구 버튼, 폰 편집 기즈모, 편집 중 일시정지를 각각 설정할 수 있습니다.
 

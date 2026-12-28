@@ -1,3 +1,8 @@
+v3.5.154
+- [통합/UI] Lilly Framework의 `InGameMenuButtonRegistry.RegisterBefore`를 사용해 게임 중 메뉴의 최상단(Save 앞)에 폰 편집기 버튼 추가
+- [번역] 인게임 메뉴 버튼 이름과 툴팁의 한국어/영어 번역 추가
+- [기존 기능] 타이틀 화면의 독립형 폰 편집기 버튼은 그대로 유지
+
 v3.5.153
 - [통합/UI] 타이틀 메뉴의 폰 편집기 버튼 등록을 Lilly Framework MainMenuButtonRegistry로 이전
 - [호환성] Pawn Editor 자체 MainMenuDrawer / OptionListingUtility Harmony 렌더링 패치를 제거해 Framework 및 다른 모드와의 중복 스크롤·목록 덮어쓰기 방지

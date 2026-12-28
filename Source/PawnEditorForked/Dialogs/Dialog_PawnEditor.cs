@@ -52,21 +52,30 @@ public abstract class Dialog_PawnEditor : Window, IMinWindowSize, IDragLockable
 
     public override void PreOpen()
     {
-        base.PreOpen();
+        PawnEditorTitleSandbox.MeasureStandaloneOpenStep("Dialog.PreOpen base", () => base.PreOpen());
 
         // Dim whatever is behind us (most noticeably vanilla's own character page during pregame).
         // Opened HERE on purpose: WindowStack.Add runs PreOpen before inserting this window, so the
         // backdrop lands in the stack first and therefore draws behind the editor.
         // Guarded: the dim is decoration. If it can't open, the editor still must.
-        try { Find.WindowStack.Add(new Window_EditorBackdrop()); }
-        catch (Exception ex) { Log.Warning($"[Pawn Editor] Could not open the editor backdrop: {ex.Message}"); }
+        try
+        {
+            PawnEditorTitleSandbox.MeasureStandaloneOpenStep("Create editor backdrop",
+                () => Find.WindowStack.Add(new Window_EditorBackdrop()));
+        }
+        catch (Exception ex)
+        {
+            Log.Warning($"[Pawn Editor] Could not open the editor backdrop: {ex.Message}");
+        }
 
         PawnEditor.Pregame = Pregame;
-        PawnEditor.RecachePawnList();
-        PawnEditor.CheckChangeTabGroup();
-        TabWorker<Pawn>.Notify_OpenedDialog();
-        TabWorker<Faction>.Notify_OpenedDialog();
-        PawnEditor.ResetPoints();
+        PawnEditorTitleSandbox.MeasureStandaloneOpenStep("RecachePawnList", PawnEditor.RecachePawnList);
+        PawnEditorTitleSandbox.MeasureStandaloneOpenStep("CheckChangeTabGroup", PawnEditor.CheckChangeTabGroup);
+        PawnEditorTitleSandbox.MeasureStandaloneOpenStep("TabWorker<Pawn>.Notify_OpenedDialog",
+            TabWorker<Pawn>.Notify_OpenedDialog);
+        PawnEditorTitleSandbox.MeasureStandaloneOpenStep("TabWorker<Faction>.Notify_OpenedDialog",
+            TabWorker<Faction>.Notify_OpenedDialog);
+        PawnEditorTitleSandbox.MeasureStandaloneOpenStep("ResetPoints", PawnEditor.ResetPoints);
     }
 
     public override void PostClose()

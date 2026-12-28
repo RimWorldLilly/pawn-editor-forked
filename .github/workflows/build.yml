@@ -58,7 +58,11 @@ jobs:
           }
 
       - name: Build RimWorld 1.7 assembly
-        run: dotnet build Source/PawnEditorForked/PawnEditor.csproj --configuration Release --no-restore -p:FrameworkPath=.build/Lilly-Framework/Assemblies/Lilly.Framework.dll
+        shell: pwsh
+        run: |
+          $frameworkAssembly = (Resolve-Path ".build/Lilly-Framework/Assemblies/Lilly.Framework.dll").Path
+          dotnet build Source/PawnEditorForked/PawnEditor.csproj --configuration Release --no-restore "-p:FrameworkPath=$frameworkAssembly"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Verify runtime assembly path
         shell: pwsh

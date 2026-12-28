@@ -253,7 +253,7 @@ public static class PawnEditorTitleSandbox
         initData.startingPawnKind = PawnKindDefOf.Colonist;
         initData.startingPawnCount = 1;
 
-        var pawn = timing.Measure("StartingPawnUtility.NewGeneratedStartingPawn", StartingPawnUtility.NewGeneratedStartingPawn);
+        var pawn = timing.Measure("StartingPawnUtility.NewGeneratedStartingPawn", () => StartingPawnUtility.NewGeneratedStartingPawn());
         if (pawn == null)
             throw new InvalidOperationException("RimWorld could not generate the default colonist.");
 

@@ -76,8 +76,15 @@ public static class PawnEditorTitleSandbox
                     return;
                 }
 
-                PawnEditor.BeginStandaloneSession(initialPawn);
-                Find.WindowStack.Add(new Dialog_PawnEditor_TitleSandbox());
+                try
+                {
+                    PawnEditor.BeginStandaloneSession(initialPawn);
+                    Find.WindowStack.Add(new Dialog_PawnEditor_TitleSandbox());
+                }
+                catch (Exception exception)
+                {
+                    HandleInitializationError(exception);
+                }
             });
         }, "PawnEditor.TitleSandbox.Initializing", true, HandleInitializationError, true, false, null);
     }
@@ -151,7 +158,8 @@ public static class PawnEditorTitleSandbox
 
     private static void HandleInitializationError(Exception exception)
     {
-        Log.Error($"[Pawn Editor] Failed to initialize the title-screen sandbox: {exception}");
+        Log.Error($"[Pawn Editor] Failed to initialize the standalone pawn editor: {exception}");
+        PawnEditor.EndStandaloneSession();
         active = false;
         if (Current.Game != null)
             GenScene.GoToMainMenu();

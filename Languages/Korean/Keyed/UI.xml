@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
+    <PawnEditor.TitleSandbox.Open>폰 편집기 열기 (가상 월드)</PawnEditor.TitleSandbox.Open>
+
 <LanguageData>
     <PawnEditor.All>전체</PawnEditor.All>
     <PawnEditor.AppearanceMods>모드 ({0})</PawnEditor.AppearanceMods>

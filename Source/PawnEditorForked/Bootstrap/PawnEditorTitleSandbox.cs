@@ -148,8 +148,8 @@ public static class PawnEditorTitleSandbox
 
     /// <summary>
     /// Builds the smallest RimWorld context needed by PawnGenerator and the existing pre-game editor.
-    /// A World container is required for WorldPawns/FactionManager, but it deliberately has no
-    /// WorldGrid: no planet, tiles, settlements, storyteller, scenario, or map are generated.
+    /// A World container and an empty WorldGrid are required by core and modded world components.
+    /// The grid contains no PlanetLayers or tiles, so no planet, settlements, or map are generated.
     /// </summary>
     private static void InitializeStandaloneSession()
     {

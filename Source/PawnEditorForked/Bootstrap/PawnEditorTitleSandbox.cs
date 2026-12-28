@@ -160,6 +160,7 @@ public static class PawnEditorTitleSandbox
         {
             startedFromEntry = true
         };
+        Current.Game.Scenario = CreateStandaloneScenario();
 
         StartingThingsManager.ResetForStandalone();
 
@@ -218,21 +219,40 @@ public static class PawnEditorTitleSandbox
             playerFaction.ideos.ChooseOrGenerateIdeo(ideologyParms);
         }
 
-        // Start with one ordinary colonist. The regular pre-game UI can add, duplicate,
-        // randomize, save, and load further pawns without starting a colony.
-        var pawn = PawnGenerator.GeneratePawn(new PawnGenerationRequest(
-            PawnKindDefOf.Colonist,
-            playerFaction,
-            PawnGenerationContext.PlayerStarter,
-            forceGenerateNewPawn: true));
+        // Use RimWorld's normal starting-pawn request and post-generation setup.
+        // Set the count before generation because modded pawn-generation hooks may inspect it.
+        var initData = Find.GameInitData;
+        initData.startingPawnKind = PawnKindDefOf.Colonist;
+        initData.startingPawnCount = 1;
 
+        var pawn = StartingPawnUtility.NewGeneratedStartingPawn();
         if (pawn == null)
             throw new InvalidOperationException("RimWorld could not generate the default colonist.");
 
-        var initData = Find.GameInitData;
         initData.startingAndOptionalPawns.Add(pawn);
-        initData.startingPossessions[pawn] = new List<ThingDefCount>();
-        initData.startingPawnCount = 1;
+        if (!initData.startingPossessions.ContainsKey(pawn))
+            initData.startingPossessions[pawn] = new List<ThingDefCount>();
+    }
+
+    /// <summary>
+    /// Supplies the minimal base scenario structure expected by vanilla and modded pawn-generation hooks.
+    /// The standard player-faction and surface-layer parts are retained, but all gameplay/scenario parts
+    /// are removed so this editor does not apply scenario restrictions or generate a world.
+    /// </summary>
+    private static Scenario CreateStandaloneScenario()
+    {
+        var sourceScenario = ScenarioDefOf.Crashlanded?.scenario;
+        if (sourceScenario == null)
+            throw new InvalidOperationException("RimWorld's Crashlanded scenario is unavailable.");
+
+        var scenario = sourceScenario.CopyForEditing();
+        var partsField = AccessTools.Field(typeof(Scenario), "parts");
+        var parts = partsField?.GetValue(scenario) as List<ScenPart>;
+        if (parts == null)
+            throw new InvalidOperationException("Could not create the standalone scenario part list.");
+
+        parts.Clear();
+        return scenario;
     }
 
     private static void HandleInitializationError(Exception exception)

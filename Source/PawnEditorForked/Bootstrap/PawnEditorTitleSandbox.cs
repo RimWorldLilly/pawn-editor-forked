@@ -108,7 +108,7 @@ internal sealed class Dialog_PawnEditor_TitleSandbox : Dialog_PawnEditor_Pregame
 
     public override void DoWindowContents(Rect inRect)
     {
-        PawnEditor.DoUI(inRect, Close, Close);
+        PawnEditor.DoUI(inRect, () => Close(), () => Close());
     }
 
     public override void PostClose()

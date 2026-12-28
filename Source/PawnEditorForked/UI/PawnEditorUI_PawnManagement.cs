@@ -9,6 +9,41 @@ namespace PawnEditor;
 // Partial — Pawn/Faction selection, tab management, and pawn list caching.
 public static partial class PawnEditor
 {
+    /// <summary>Sets the shared editor state for the independent title-screen pawn session.</summary>
+    public static void BeginStandaloneSession(Pawn initialPawn)
+    {
+        StandaloneSession = true;
+        selectedFaction = Faction.OfPlayer;
+        selectedPawn = initialPawn;
+        selectedCategory = PawnCategory.Humans;
+        showFactionInfo = false;
+        lastRandomizationLabel = null;
+        randomizeUndo = null;
+        curTab = null;
+        tabGroup = null;
+        tabs = null;
+        widgets = null;
+        cachedWidgetTab = null;
+        curRot = Rot4.South;
+    }
+
+    /// <summary>Clears the temporary editor selection before its game context is destroyed.</summary>
+    public static void EndStandaloneSession()
+    {
+        StandaloneSession = false;
+        selectedFaction = null;
+        selectedPawn = null;
+        selectedCategory = PawnCategory.Humans;
+        showFactionInfo = false;
+        lastRandomizationLabel = null;
+        randomizeUndo = null;
+        curTab = null;
+        tabGroup = null;
+        tabs = null;
+        widgets = null;
+        cachedWidgetTab = null;
+    }
+
     // ── Pawn list caching ──
 
     public static void RecachePawnListWithNoFactionPawns()

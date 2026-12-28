@@ -34,6 +34,13 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
 
+      - name: Check out Lilly Framework
+        uses: actions/checkout@v4
+        with:
+          repository: RimWorldLilly/Lilly-Framework
+          ref: main
+          path: .build/Lilly-Framework
+
       - name: Install .NET 10 SDK
         uses: actions/setup-dotnet@v4
         with:
@@ -42,8 +49,16 @@ jobs:
       - name: Restore dependencies
         run: dotnet restore Source/PawnEditorForked/PawnEditor.csproj
 
+      - name: Verify Lilly Framework reference
+        shell: pwsh
+        run: |
+          $frameworkAssembly = ".build/Lilly-Framework/Assemblies/Lilly.Framework.dll"
+          if (!(Test-Path $frameworkAssembly)) {
+            throw "Lilly Framework assembly not found: $frameworkAssembly"
+          }
+
       - name: Build RimWorld 1.7 assembly
-        run: dotnet build Source/PawnEditorForked/PawnEditor.csproj --configuration Release --no-restore
+        run: dotnet build Source/PawnEditorForked/PawnEditor.csproj --configuration Release --no-restore -p:FrameworkPath=.build/Lilly-Framework/Assemblies/Lilly.Framework.dll
 
       - name: Verify runtime assembly path
         shell: pwsh

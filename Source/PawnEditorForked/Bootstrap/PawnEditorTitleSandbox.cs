@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using HarmonyLib;
 using RimWorld;
@@ -16,6 +17,7 @@ namespace PawnEditor;
 public static class PawnEditorTitleSandbox
 {
     private static bool active;
+    private static OpenTiming activeOpenTiming;
 
     private const float MainMenuColumnWidth = 230f;
     private const float MainMenuButtonHeight = 30f;
@@ -115,12 +117,18 @@ public static class PawnEditorTitleSandbox
             return;
 
         active = true;
+        activeOpenTiming = new OpenTiming();
+        var timing = activeOpenTiming;
+        timing.Mark("Open requested", $"activeMods={LoadedModManager.RunningModsListForReading?.Count ?? -1}");
+
         LongEventHandler.QueueLongEvent(() =>
         {
-            InitializeStandaloneSession();
+            timing.Mark("Long event started");
+            timing.Measure("InitializeStandaloneSession", () => InitializeStandaloneSession(timing));
 
             LongEventHandler.ExecuteWhenFinished(() =>
             {
+                timing.Mark("ExecuteWhenFinished callback started");
                 var initData = Find.GameInitData;
                 var initialPawn = initData?.startingAndOptionalPawns.FirstOrDefault();
                 if (Current.Game == null || initData == null || Current.Game.World == null ||
@@ -128,6 +136,7 @@ public static class PawnEditorTitleSandbox
                 {
                     Log.Error("[Pawn Editor] The standalone pawn editor could not initialize its default pawn.");
                     active = false;
+                    activeOpenTiming = null;
                     if (Current.Game != null)
                         GenScene.GoToMainMenu();
                     return;
@@ -135,8 +144,9 @@ public static class PawnEditorTitleSandbox
 
                 try
                 {
-                    PawnEditor.BeginStandaloneSession(initialPawn);
-                    Find.WindowStack.Add(new Dialog_PawnEditor_TitleSandbox());
+                    timing.Measure("BeginStandaloneSession", () => PawnEditor.BeginStandaloneSession(initialPawn));
+                    timing.Measure("WindowStack.Add + Dialog.PreOpen", () =>
+                        Find.WindowStack.Add(new Dialog_PawnEditor_TitleSandbox()));
                 }
                 catch (Exception exception)
                 {
@@ -151,23 +161,29 @@ public static class PawnEditorTitleSandbox
     /// A World container and an empty WorldGrid are required by core and modded world components.
     /// The grid contains no PlanetLayers or tiles, so no planet, settlements, or map are generated.
     /// </summary>
-    private static void InitializeStandaloneSession()
+    private static void InitializeStandaloneSession(OpenTiming timing)
     {
         Current.ProgramState = ProgramState.Entry;
-        Game.ClearCaches();
-        Current.Game = new Game();
-        Current.Game.InitData = new GameInitData
+        timing.Measure("Game.ClearCaches", Game.ClearCaches);
+        timing.Measure("Create Game + InitData", () =>
         {
-            startedFromEntry = true
-        };
-        Current.Game.Scenario = CreateStandaloneScenario();
+            Current.Game = new Game();
+            Current.Game.InitData = new GameInitData
+            {
+                startedFromEntry = true
+            };
+        });
+        timing.Measure("Scenario.CopyForEditing", () => { Current.Game.Scenario = CreateStandaloneScenario(); });
 
         // Pawn_GuestTracker.SetupRecruitable reads Find.Storyteller.def while generating
         // a pawn. A bare Game creates an empty Storyteller whose def is null, so initialize
         // the same storyteller context used by vanilla quick-test games before generation.
-        Current.Game.storyteller = new Storyteller(StorytellerDefOf.Cassandra, DifficultyDefOf.Rough);
+        timing.Measure("Storyteller initialization", () =>
+        {
+            Current.Game.storyteller = new Storyteller(StorytellerDefOf.Cassandra, DifficultyDefOf.Rough);
+        });
 
-        StartingThingsManager.ResetForStandalone();
+        timing.Measure("StartingThingsManager.ResetForStandalone", StartingThingsManager.ResetForStandalone);
 
         var world = new World
         {
@@ -180,7 +196,7 @@ public static class PawnEditorTitleSandbox
         Current.CreatingWorld = world;
         try
         {
-            world.ConstructComponents();
+            timing.Measure("World.ConstructComponents", world.ConstructComponents);
         }
         finally
         {
@@ -208,21 +224,28 @@ public static class PawnEditorTitleSandbox
             0f,
             0f,
             0f);
-        var playerFaction = FactionGenerator.NewGeneratedFaction(
-            factionGenerationLayer,
-            new FactionGeneratorParms(FactionDefOf.PlayerColony));
+        var playerFaction = timing.Measure("FactionGenerator.NewGeneratedFaction", () =>
+            FactionGenerator.NewGeneratedFaction(
+                factionGenerationLayer,
+                new FactionGeneratorParms(FactionDefOf.PlayerColony)));
         if (playerFaction == null)
             throw new InvalidOperationException("RimWorld did not create the temporary player faction.");
 
-        Find.GameInitData.playerFaction = playerFaction;
-        Find.FactionManager.Add(playerFaction);
-
-        if (playerFaction.ideos != null && playerFaction.ideos.PrimaryIdeo == null)
+        timing.Measure("Register player faction", () =>
         {
-            var ideologyParms = default(IdeoGenerationParms);
-            ideologyParms.forFaction = FactionDefOf.PlayerColony;
-            playerFaction.ideos.ChooseOrGenerateIdeo(ideologyParms);
-        }
+            Find.GameInitData.playerFaction = playerFaction;
+            Find.FactionManager.Add(playerFaction);
+        });
+
+        timing.Measure("Generate player ideology", () =>
+        {
+            if (playerFaction.ideos != null && playerFaction.ideos.PrimaryIdeo == null)
+            {
+                var ideologyParms = default(IdeoGenerationParms);
+                ideologyParms.forFaction = FactionDefOf.PlayerColony;
+                playerFaction.ideos.ChooseOrGenerateIdeo(ideologyParms);
+            }
+        });
 
         // Use RimWorld's normal starting-pawn request and post-generation setup.
         // Set the count before generation because modded pawn-generation hooks may inspect it.
@@ -230,13 +253,16 @@ public static class PawnEditorTitleSandbox
         initData.startingPawnKind = PawnKindDefOf.Colonist;
         initData.startingPawnCount = 1;
 
-        var pawn = StartingPawnUtility.NewGeneratedStartingPawn();
+        var pawn = timing.Measure("StartingPawnUtility.NewGeneratedStartingPawn", StartingPawnUtility.NewGeneratedStartingPawn);
         if (pawn == null)
             throw new InvalidOperationException("RimWorld could not generate the default colonist.");
 
-        initData.startingAndOptionalPawns.Add(pawn);
-        if (!initData.startingPossessions.ContainsKey(pawn))
-            initData.startingPossessions[pawn] = new List<ThingDefCount>();
+        timing.Measure("Register starting pawn", () =>
+        {
+            initData.startingAndOptionalPawns.Add(pawn);
+            if (!initData.startingPossessions.ContainsKey(pawn))
+                initData.startingPossessions[pawn] = new List<ThingDefCount>();
+        });
     }
 
     /// <summary>
@@ -260,8 +286,67 @@ public static class PawnEditorTitleSandbox
         return scenario;
     }
 
+    /// <summary>Writes one timing line per standalone-open phase to Player.log.</summary>
+    private sealed class OpenTiming
+    {
+        private readonly Stopwatch total = Stopwatch.StartNew();
+
+        public void Mark(string label, string details = null)
+        {
+            Log.Message($"[Pawn Editor] [OpenTiming] {label}: total={total.Elapsed.TotalMilliseconds:F1} ms"
+                        + (details.NullOrEmpty() ? string.Empty : $", {details}"));
+        }
+
+        public void Measure(string label, Action action)
+        {
+            var phase = Stopwatch.StartNew();
+            var succeeded = false;
+            try
+            {
+                action();
+                succeeded = true;
+            }
+            finally
+            {
+                Log.Message($"[Pawn Editor] [OpenTiming] {label}: {phase.Elapsed.TotalMilliseconds:F1} ms"
+                            + $", total={total.Elapsed.TotalMilliseconds:F1} ms, result={(succeeded ? "ok" : "failed")}");
+            }
+        }
+
+        public T Measure<T>(string label, Func<T> action)
+        {
+            var phase = Stopwatch.StartNew();
+            var succeeded = false;
+            try
+            {
+                var result = action();
+                succeeded = true;
+                return result;
+            }
+            finally
+            {
+                Log.Message($"[Pawn Editor] [OpenTiming] {label}: {phase.Elapsed.TotalMilliseconds:F1} ms"
+                            + $", total={total.Elapsed.TotalMilliseconds:F1} ms, result={(succeeded ? "ok" : "failed")}");
+            }
+        }
+    }
+
+    internal static void MeasureStandaloneOpenStep(string label, Action action)
+    {
+        var timing = activeOpenTiming;
+        if (timing == null || !PawnEditor.StandaloneSession)
+        {
+            action();
+            return;
+        }
+
+        timing.Measure(label, action);
+    }
+
     private static void HandleInitializationError(Exception exception)
     {
+        activeOpenTiming?.Mark("Initialization failed");
+        activeOpenTiming = null;
         Log.Error($"[Pawn Editor] Failed to initialize the standalone pawn editor: {exception}");
         PawnEditor.EndStandaloneSession();
         active = false;
@@ -275,6 +360,8 @@ public static class PawnEditorTitleSandbox
             return;
 
         active = false;
+        activeOpenTiming?.Mark("Editor closed");
+        activeOpenTiming = null;
 
         // Use the game's normal teardown path so world pawns, faction/world caches, and the temporary
         // Game instance are released together. No map or save game is ever created by this editor.
@@ -286,6 +373,8 @@ public static class PawnEditorTitleSandbox
 /// <summary>An independent editor window that never processes or changes a scenario.</summary>
 internal sealed class Dialog_PawnEditor_TitleSandbox : Dialog_PawnEditor
 {
+    private bool firstDraw = true;
+
     public Dialog_PawnEditor_TitleSandbox()
     {
         closeOnClickedOutside = false;
@@ -295,6 +384,14 @@ internal sealed class Dialog_PawnEditor_TitleSandbox : Dialog_PawnEditor
 
     public override void DoWindowContents(Rect inRect)
     {
+        if (firstDraw)
+        {
+            firstDraw = false;
+            PawnEditorTitleSandbox.MeasureStandaloneOpenStep("First UI frame (PawnEditor.DoUI)", () =>
+                PawnEditor.DoUI(inRect, () => Close(), () => Close()));
+            return;
+        }
+
         PawnEditor.DoUI(inRect, () => Close(), () => Close());
     }
 

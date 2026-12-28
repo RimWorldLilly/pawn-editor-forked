@@ -1,3 +1,8 @@
+## [v3.5.4] - 2026-12-28 — Use the shared Lilly Framework title-menu renderer
+- Register the standalone title-screen Pawn Editor action through `MainMenuButtonRegistry.RegisterBefore`, placing it in the shared primary option list immediately before the vanilla Mods button.
+- Remove Pawn Editor's separate `MainMenuDrawer.DoMainMenuControls` and `OptionListingUtility.DrawOptionListing` Harmony patches so it no longer replaces the shared title-menu layout or scroll view.
+- Add Lilly Framework as a required dependency and build reference.
+
 ## [v3.5.3] - 2026-12-27 — Preserve the no-faction pawn filter in the cached list
 - Filter cached map and caravan entries to pawns without a faction, matching the no-faction view's previous contents.
 - Clear the no-faction recache flag after a successful refresh so the next GUI frame does not immediately repeat the scan.

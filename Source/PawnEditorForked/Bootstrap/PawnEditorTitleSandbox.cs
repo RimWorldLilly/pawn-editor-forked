@@ -17,97 +17,16 @@ public static class PawnEditorTitleSandbox
 {
     private static bool active;
 
-    private const float MainMenuColumnWidth = 230f;
-    private const float MainMenuButtonHeight = 30f;
-    private const float MainMenuOptionSpacing = 5f;
-    private const float MainMenuExtraHeight = 80f;
-    private static Vector2 mainMenuScrollPosition;
-
     /// <summary>
-    /// Makes the title-menu controls larger while keeping their right and bottom edges in place.
-    /// The left column is widened separately in DrawMainMenuOptions.
+    /// Whether the standalone title-screen editor can be opened from the shared
+    /// Framework-owned title-menu button.
     /// </summary>
-    public static void ExpandMainMenuControls(ref Rect rect)
-    {
-        if (Current.ProgramState != ProgramState.Entry || Current.Game != null)
-            return;
-
-        const float extraWidth = 60f;
-        rect.x -= extraWidth;
-        rect.width += extraWidth;
-
-        // Grow upward so the control area does not collide with the expansion strip at the bottom.
-        var extraHeight = Mathf.Min(MainMenuExtraHeight, Mathf.Max(0f, rect.y - 20f));
-        rect.y -= extraHeight;
-        rect.height += extraHeight;
-    }
-
-    /// <summary>
-    /// Replaces the title menu's plain option stack with a wider, shorter-button scroll view.
-    /// The built-in option list is preserved so buttons added by other mods are included too.
-    /// </summary>
-    public static bool DrawMainMenuOptions(Rect rect, List<ListableOption> optList, ref float __result)
-    {
-        if (Current.ProgramState != ProgramState.Entry || Current.Game != null || optList.NullOrEmpty() ||
-            !optList.Any(option => option?.label == "NewColony".Translate().ToString()))
-            return true;
-
-        var editorLabel = "PawnEditor.TitleSandbox.Open".Translate().ToString();
-        if (!optList.Any(option => option?.label == editorLabel))
-            optList.Add(new ListableOption(editorLabel, Open));
-
-        rect.width = MainMenuColumnWidth;
-        UpdateWebLinksColumn();
-
-        // Leave room for the scrollbar so button labels use the same width while scrolling.
-        var buttonWidth = Mathf.Max(100f, rect.width - 20f);
-        var contentHeight = 0f;
-        foreach (var option in optList)
-        {
-            var labelHeight = Text.CalcHeight(option.label, buttonWidth);
-            contentHeight += Mathf.Max(MainMenuButtonHeight, labelHeight) + MainMenuOptionSpacing;
-        }
-
-        if (optList.Count > 0)
-            contentHeight -= MainMenuOptionSpacing;
-
-        var viewRect = new Rect(0f, 0f, buttonWidth, Mathf.Max(rect.height, contentHeight));
-        Widgets.BeginScrollView(rect, ref mainMenuScrollPosition, viewRect, true);
-
-        var y = 0f;
-        foreach (var option in optList)
-        {
-            var previousMinHeight = option.minHeight;
-            option.minHeight = MainMenuButtonHeight;
-            var optionHeight = option.DrawOption(new Vector2(0f, y), buttonWidth);
-            option.minHeight = previousMinHeight;
-            y += optionHeight + MainMenuOptionSpacing;
-        }
-
-        Widgets.EndScrollView();
-        __result = contentHeight;
-        return false;
-    }
-
-    private static void UpdateWebLinksColumn()
-    {
-        // MainMenuDrawer creates the web-links column immediately before calling
-        // OptionListingUtility. Move it with the widened main-button column.
-        var webRectField = AccessTools.Field(typeof(MainMenuDrawer), "webRect");
-        if (webRectField == null)
-            return;
-
-        var webRect = (Rect)webRectField.GetValue(null);
-        webRect.x = MainMenuColumnWidth + 17f;
-        webRectField.SetValue(null, webRect);
-    }
-
-    /// <summary>Whether the standalone title-screen editor can be opened from Mod Options.</summary>
     public static bool CanOpenFromTitleScreen =>
         !active && Current.ProgramState == ProgramState.Entry && Current.Game == null;
 
-    /// <summary>Opens the standalone pawn editor from the Mod Options button.</summary>
+    /// <summary>Opens the standalone pawn editor from the shared title-menu button.</summary>
     public static void OpenFromTitleScreen() => Open();
+
 
     private static void Open()
     {

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <LanguageData>
-    <PawnEditor.TitleSandbox.Open>Open Pawn Editor (Virtual World)</PawnEditor.TitleSandbox.Open>
-    <PawnEditor.OpenEditor.TitleSandbox>Opens a temporary virtual world for pawn editing. Closing it returns to the title screen.</PawnEditor.OpenEditor.TitleSandbox>
+    <PawnEditor.TitleSandbox.Open>Open Pawn Editor</PawnEditor.TitleSandbox.Open>
+    <PawnEditor.OpenEditor.TitleSandbox>Opens a standalone pawn editor with one default colonist. No planet, world map, or colony is generated. Closing it returns to the title screen.</PawnEditor.OpenEditor.TitleSandbox>
     <!-- Sorted by ChatGPT 3.5 -->
     <!-- Character Editor -->
     <PawnEditor.EditCharacters>Edit characters</PawnEditor.EditCharacters>
@@ -563,4 +563,6 @@
     <PawnEditor.AllApparel>All apparel</PawnEditor.AllApparel>
     <PawnEditor.ApparelItems>Apparel items ({0})</PawnEditor.ApparelItems>
     <PawnEditor.NoMatchingApparel>No apparel matches the current search and filters.</PawnEditor.NoMatchingApparel>
+    <PawnEditor.TitleSandbox.Title>Standalone Pawn Editor</PawnEditor.TitleSandbox.Title>
+    <PawnEditor.TitleSandbox.Initializing>Preparing pawn editor...</PawnEditor.TitleSandbox.Initializing>
 </LanguageData>

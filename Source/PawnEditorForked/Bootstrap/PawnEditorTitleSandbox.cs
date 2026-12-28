@@ -18,13 +18,13 @@ public static class PawnEditorTitleSandbox
     /// Draws an extra option after the normal title-screen options. The NewColony label uniquely
     /// identifies MainMenuDrawer's primary option list; the web-links list does not contain it.
     /// </summary>
-    public static void DrawMainMenuButton(Rect rect, List<ListableOption> options, ref float __result)
+    public static void DrawMainMenuButton(Rect rect, List<ListableOption> optList, ref float __result)
     {
-        if (Current.ProgramState != ProgramState.Entry || Current.Game != null || options.NullOrEmpty())
+        if (Current.ProgramState != ProgramState.Entry || Current.Game != null || optList.NullOrEmpty())
             return;
 
         var isMainMenu = false;
-        foreach (var option in options)
+        foreach (var option in optList)
         {
             if (option?.label == "NewColony".Translate().ToString())
             {
@@ -95,16 +95,9 @@ public static class PawnEditorTitleSandbox
 }
 
 /// <summary>A pre-game editor window whose Back/Return buttons both discard the temporary world.</summary>
-internal sealed class Dialog_PawnEditor_TitleSandbox : Dialog_PawnEditor
+internal sealed class Dialog_PawnEditor_TitleSandbox : Dialog_PawnEditor_Pregame
 {
-    protected override bool Pregame => true;
-
-    public override void PreOpen()
-    {
-        StartingThingsManager.EnsureScenarioProcessed();
-        PawnEditor.TitleSandbox = true;
-        base.PreOpen();
-    }
+    public Dialog_PawnEditor_TitleSandbox() : base(null) { }
 
     public override void DoWindowContents(Rect inRect)
     {
@@ -113,7 +106,6 @@ internal sealed class Dialog_PawnEditor_TitleSandbox : Dialog_PawnEditor
 
     public override void PostClose()
     {
-        PawnEditor.TitleSandbox = false;
         base.PostClose();
         PawnEditorTitleSandbox.NotifyEditorClosed();
     }

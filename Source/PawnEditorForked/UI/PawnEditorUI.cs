@@ -62,6 +62,7 @@ public static partial class PawnEditor
     private static Rot4 curRot = Rot4.South;
 
     public static bool Pregame;
+    public static bool StandaloneSession { get; private set; }
 
     private static TabRecord cachedWidgetTab;
 
@@ -87,7 +88,9 @@ public static partial class PawnEditor
     private static void DrawTitle(Rect rect)
     {
         using (new TextBlock(GameFont.Medium))
-            Widgets.Label(rect, $"{(Pregame ? "Create" : "PawnEditor.Edit")}Characters".Translate());
+            Widgets.Label(rect, StandaloneSession
+                ? "PawnEditor.TitleSandbox.Title".Translate()
+                : $"{(Pregame ? "Create" : "PawnEditor.Edit")}Characters".Translate());
     }
 
     private static void DrawRenderToggles(ref Rect headerRect)
@@ -197,11 +200,11 @@ public static partial class PawnEditor
 
     private static void DrawExitButtons(ref Rect inRect, Action onLeftButton, Action onRightButton)
     {
-        var leftLabel = Pregame ? "Back".Translate() : "Close".Translate();
+        var leftLabel = StandaloneSession ? "Close".Translate() : Pregame ? "Back".Translate() : "Close".Translate();
         if (Widgets.ButtonText(inRect.TakeLeftPart(Page.BottomButSize.x), leftLabel) && CanExit())
             onLeftButton();
 
-        var rightLabel = Pregame ? "Start".Translate() : "PawnEditor.Teleport".Translate();
+        var rightLabel = StandaloneSession ? "Done".Translate() : Pregame ? "Start".Translate() : "PawnEditor.Teleport".Translate();
         if (Widgets.ButtonText(inRect.TakeRightPart(Page.BottomButSize.x), rightLabel) && CanExit())
             onRightButton();
     }

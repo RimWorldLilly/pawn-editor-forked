@@ -17,6 +17,25 @@ public static class StartingThingsManager
     private static Scenario cachedScenario;
     private static bool scenarioIsProcessed;
 
+    /// <summary>
+    /// Clears any leftovers from a previous pre-game session without reading or modifying a Scenario.
+    /// The title-screen editor uses this because it is not a colony-creation scenario.
+    /// </summary>
+    public static void ResetForStandalone()
+    {
+        if (cachedScenario != null || scenarioIsProcessed)
+            RestoreScenario();
+
+        startingAnimals.Clear();
+        startingMechs.Clear();
+        startingThings.Clear();
+        startingThingsNear.Clear();
+        startingThingsFar.Clear();
+        removedParts.Clear();
+        cachedScenario = null;
+        scenarioIsProcessed = false;
+    }
+
     /// <summary>Takes over the scenario's starting items, once, the first time the pregame editor opens.</summary>
     /// <remarks>
     /// Not on page open: once taken, other mods that read those scenario parts (Prepare Carefully's

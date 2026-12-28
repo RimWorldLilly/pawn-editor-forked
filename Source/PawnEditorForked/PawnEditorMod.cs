@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Reflection.Emit;
 using HarmonyLib;
+using Lilly.Framework.UI;
 using LudeonTK;
 using RimWorld;
 using UnityEngine;
@@ -26,6 +27,16 @@ public class PawnEditorMod : Mod
         Instance = this;
         Harm = new Harmony("Lilly.PawnEditor");
         Settings = GetSettings<PawnEditorSettings>();
+
+        // The Framework owns the shared title-menu option list, layout and scroll view.
+        // Pawn Editor contributes only its action; it does not replace the menu renderer.
+        MainMenuButtonRegistry.RegisterBefore(
+            "Mods".Translate().ToString(),
+            id: "Lilly.PawnEditor.TitleSandbox.Open",
+            label: "PawnEditor.TitleSandbox.Open".Translate().ToString(),
+            action: PawnEditorTitleSandbox.OpenFromTitleScreen,
+            order: 90,
+            isVisible: () => PawnEditorTitleSandbox.CanOpenFromTitleScreen);
 
         _hotkeyService = new PawnEditorHotkeyService();
         _settingsDrawer = new PawnEditorSettingsDrawer(_hotkeyService);

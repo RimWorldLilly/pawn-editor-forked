@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <LanguageData>
+    <PawnEditor.TitleSandbox.Open>Open Pawn Editor (Virtual World)</PawnEditor.TitleSandbox.Open>
+    <PawnEditor.OpenEditor.TitleSandbox>Opens a temporary virtual world for pawn editing. Closing it returns to the title screen.</PawnEditor.OpenEditor.TitleSandbox>
     <!-- Sorted by ChatGPT 3.5 -->
     <!-- Character Editor -->
     <PawnEditor.EditCharacters>Edit characters</PawnEditor.EditCharacters>

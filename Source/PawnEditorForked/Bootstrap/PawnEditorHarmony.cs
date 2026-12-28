@@ -47,6 +47,11 @@ public sealed class PawnEditorHarmony
             AccessTools.Method(typeof(Window), nameof(Window.WindowOnGUI)),
             postfix: new HarmonyMethod(typeof(Patch_ResizableWindows), nameof(Patch_ResizableWindows.SetResizable)));
 
+        // Add the virtual-world editor entry below the normal options on the title screen.
+        _harmony.Patch(
+            AccessTools.Method(typeof(OptionListingUtility), nameof(OptionListingUtility.DrawOptionListing)),
+            postfix: new HarmonyMethod(typeof(PawnEditorTitleSandbox), nameof(PawnEditorTitleSandbox.DrawMainMenuButton)));
+
         ApplySettingsPatches(PawnEditorMod.Settings);
     }
 

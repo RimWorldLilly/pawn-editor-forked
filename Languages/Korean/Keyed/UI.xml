@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <LanguageData>
+    <PawnEditor.TitleSandbox.Open>폰 편집기 열기 (가상 월드)</PawnEditor.TitleSandbox.Open>
+    <PawnEditor.OpenEditor.TitleSandbox>폰 편집용 임시 가상 월드를 엽니다. 닫으면 타이틀 화면으로 돌아갑니다.</PawnEditor.OpenEditor.TitleSandbox>
     <PawnEditor.All>전체</PawnEditor.All>
     <PawnEditor.AppearanceMods>모드 ({0})</PawnEditor.AppearanceMods>
     <PawnEditor.NoMatchingMods>일치하는 모드가 없습니다.</PawnEditor.NoMatchingMods>

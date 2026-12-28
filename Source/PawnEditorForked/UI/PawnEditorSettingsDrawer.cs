@@ -42,16 +42,21 @@ public sealed class PawnEditorSettingsDrawer
     {
         var rect = listing.GetRect(Text.LineHeight + 4f);
         bool gameLoaded = Current.Game != null;
+        bool titleSandboxAvailable = PawnEditorTitleSandbox.CanOpenFromTitleScreen;
+        bool canOpen = gameLoaded || titleSandboxAvailable;
 
-        if (Widgets.ButtonText(rect, "PawnEditor.OpenEditor".Translate(), active: gameLoaded) && gameLoaded)
+        if (Widgets.ButtonText(rect, "PawnEditor.OpenEditor".Translate(), active: canOpen) && canOpen)
         {
-            PawnEditorMod.OpenInGameEditor();
+            if (gameLoaded)
+                PawnEditorMod.OpenInGameEditor();
+            else
+                PawnEditorTitleSandbox.OpenFromTitleScreen();
         }
 
-        if (!gameLoaded)
-        {
+        if (!canOpen)
             TooltipHandler.TipRegion(rect, "PawnEditor.OpenEditor.RequiresGame".Translate());
-        }
+        else if (titleSandboxAvailable)
+            TooltipHandler.TipRegion(rect, "PawnEditor.OpenEditor.TitleSandbox".Translate());
     }
 
     private static void DrawOpeningToggles(Listing_Standard listing, PawnEditorSettings settings)

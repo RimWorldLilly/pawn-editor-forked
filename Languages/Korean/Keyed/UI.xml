@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <LanguageData>
-    <PawnEditor.TitleSandbox.Open>폰 편집기 열기 (가상 월드)</PawnEditor.TitleSandbox.Open>
-    <PawnEditor.OpenEditor.TitleSandbox>폰 편집용 임시 가상 월드를 엽니다. 닫으면 타이틀 화면으로 돌아갑니다.</PawnEditor.OpenEditor.TitleSandbox>
+    <PawnEditor.TitleSandbox.Open>폰 편집기 열기</PawnEditor.TitleSandbox.Open>
+    <PawnEditor.OpenEditor.TitleSandbox>기본 폰 한 명으로 독립 편집기를 엽니다. 행성, 월드맵, 정착지는 생성하지 않습니다. 닫으면 타이틀 화면으로 돌아갑니다.</PawnEditor.OpenEditor.TitleSandbox>
     <PawnEditor.All>전체</PawnEditor.All>
     <PawnEditor.AppearanceMods>모드 ({0})</PawnEditor.AppearanceMods>
     <PawnEditor.NoMatchingMods>일치하는 모드가 없습니다.</PawnEditor.NoMatchingMods>
@@ -17,4 +17,6 @@
     <PawnEditor.AllApparel>전체 의류</PawnEditor.AllApparel>
     <PawnEditor.ApparelItems>의류 항목 ({0})</PawnEditor.ApparelItems>
     <PawnEditor.NoMatchingApparel>검색 및 필터 조건에 맞는 의류가 없습니다.</PawnEditor.NoMatchingApparel>
+    <PawnEditor.TitleSandbox.Title>독립 폰 편집기</PawnEditor.TitleSandbox.Title>
+    <PawnEditor.TitleSandbox.Initializing>폰 편집기 준비 중...</PawnEditor.TitleSandbox.Initializing>
 </LanguageData>

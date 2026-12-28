@@ -43,6 +43,13 @@ public static class PawnEditorTitleSandbox
         __result += 52f;
     }
 
+    /// <summary>Whether the temporary title-screen editor can be opened from Mod Options.</summary>
+    public static bool CanOpenFromTitleScreen =>
+        !active && Current.ProgramState == ProgramState.Entry && Current.Game == null;
+
+    /// <summary>Opens the temporary pawn-editing world from the Mod Options button.</summary>
+    public static void OpenFromTitleScreen() => Open();
+
     private static void Open()
     {
         if (active || Current.ProgramState != ProgramState.Entry || Current.Game != null)

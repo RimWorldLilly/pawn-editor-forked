@@ -31,6 +31,7 @@ public static partial class PawnEditor
     public static void EndStandaloneSession()
     {
         StandaloneSession = false;
+        Pregame = false;
         selectedFaction = null;
         selectedPawn = null;
         selectedCategory = PawnCategory.Humans;

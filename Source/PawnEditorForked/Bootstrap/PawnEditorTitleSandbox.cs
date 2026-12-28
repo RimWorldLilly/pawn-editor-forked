@@ -184,10 +184,26 @@ public static class PawnEditorTitleSandbox
         if (world.grid == null || world.grid.PlanetLayers.Count != 0)
             throw new InvalidOperationException("The standalone pawn editor requires an empty, ungenerated world grid.");
 
-        // Generate only the player faction. The player-faction path does not create a settlement
-        // or use a PlanetLayer. Generate its default ideology after registering it with the manager.
+        // Some mod patches (notably VEF) dereference the PlanetLayer even when generating the
+        // player faction. Supply a detached, non-surface sentinel layer so those patches can safely
+        // inspect its definition. It is never registered in WorldGrid and contains no generated tiles.
+        var factionLayerDef = new PlanetLayerDef
+        {
+            defName = "PawnEditor_StandaloneFactionLayer"
+        };
+        var factionGenerationLayer = new PlanetLayer(
+            int.MinValue,
+            factionLayerDef,
+            0f,
+            Vector3.zero,
+            Vector3.zero,
+            0f,
+            0,
+            0f,
+            0f,
+            0f);
         var playerFaction = FactionGenerator.NewGeneratedFaction(
-            null,
+            factionGenerationLayer,
             new FactionGeneratorParms(FactionDefOf.PlayerColony));
         if (playerFaction == null)
             throw new InvalidOperationException("RimWorld did not create the temporary player faction.");

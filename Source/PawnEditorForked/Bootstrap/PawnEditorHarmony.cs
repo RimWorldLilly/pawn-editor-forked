@@ -47,10 +47,14 @@ public sealed class PawnEditorHarmony
             AccessTools.Method(typeof(Window), nameof(Window.WindowOnGUI)),
             postfix: new HarmonyMethod(typeof(Patch_ResizableWindows), nameof(Patch_ResizableWindows.SetResizable)));
 
-        // Add the virtual-world editor entry below the normal options on the title screen.
+        // Enlarge the title-menu control area and use a compact, scrollable option column.
+        _harmony.Patch(
+            AccessTools.Method(typeof(MainMenuDrawer), nameof(MainMenuDrawer.DoMainMenuControls)),
+            prefix: new HarmonyMethod(typeof(PawnEditorTitleSandbox), nameof(PawnEditorTitleSandbox.ExpandMainMenuControls)));
+
         _harmony.Patch(
             AccessTools.Method(typeof(OptionListingUtility), nameof(OptionListingUtility.DrawOptionListing)),
-            postfix: new HarmonyMethod(typeof(PawnEditorTitleSandbox), nameof(PawnEditorTitleSandbox.DrawMainMenuButton)));
+            prefix: new HarmonyMethod(typeof(PawnEditorTitleSandbox), nameof(PawnEditorTitleSandbox.DrawMainMenuOptions)));
 
         ApplySettingsPatches(PawnEditorMod.Settings);
     }

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using HarmonyLib;
 using RimWorld;
 using RimWorld.Planet;
 using UnityEngine;
@@ -16,33 +17,89 @@ public static class PawnEditorTitleSandbox
 {
     private static bool active;
 
+    private const float MainMenuColumnWidth = 230f;
+    private const float MainMenuButtonHeight = 30f;
+    private const float MainMenuOptionSpacing = 5f;
+    private const float MainMenuExtraHeight = 80f;
+    private static Vector2 mainMenuScrollPosition;
+
     /// <summary>
-    /// Draws an extra option after the normal title-screen options. The NewColony label uniquely
-    /// identifies MainMenuDrawer's primary option list; the web-links list does not contain it.
+    /// Makes the title-menu controls larger while keeping their right and bottom edges in place.
+    /// The left column is widened separately in DrawMainMenuOptions.
     /// </summary>
-    public static void DrawMainMenuButton(Rect rect, List<ListableOption> optList, ref float __result)
+    public static void ExpandMainMenuControls(ref Rect rect)
     {
-        if (Current.ProgramState != ProgramState.Entry || Current.Game != null || optList.NullOrEmpty())
+        if (Current.ProgramState != ProgramState.Entry || Current.Game != null)
             return;
 
-        var isMainMenu = false;
+        const float extraWidth = 60f;
+        rect.x -= extraWidth;
+        rect.width += extraWidth;
+
+        // Grow upward so the control area does not collide with the expansion strip at the bottom.
+        var extraHeight = Mathf.Min(MainMenuExtraHeight, Mathf.Max(0f, rect.y - 20f));
+        rect.y -= extraHeight;
+        rect.height += extraHeight;
+    }
+
+    /// <summary>
+    /// Replaces the title menu's plain option stack with a wider, shorter-button scroll view.
+    /// The built-in option list is preserved so buttons added by other mods are included too.
+    /// </summary>
+    public static bool DrawMainMenuOptions(Rect rect, List<ListableOption> optList, ref float __result)
+    {
+        if (Current.ProgramState != ProgramState.Entry || Current.Game != null || optList.NullOrEmpty() ||
+            !optList.Any(option => option?.label == "NewColony".Translate().ToString()))
+            return true;
+
+        var editorLabel = "PawnEditor.TitleSandbox.Open".Translate().ToString();
+        if (!optList.Any(option => option?.label == editorLabel))
+            optList.Add(new ListableOption(editorLabel, Open));
+
+        rect.width = MainMenuColumnWidth;
+        UpdateWebLinksColumn();
+
+        // Leave room for the scrollbar so button labels use the same width while scrolling.
+        var buttonWidth = Mathf.Max(100f, rect.width - 20f);
+        var contentHeight = 0f;
         foreach (var option in optList)
         {
-            if (option?.label == "NewColony".Translate().ToString())
-            {
-                isMainMenu = true;
-                break;
-            }
+            var labelHeight = Text.CalcHeight(option.label, buttonWidth);
+            contentHeight += Mathf.Max(MainMenuButtonHeight, labelHeight) + MainMenuOptionSpacing;
         }
 
-        if (!isMainMenu)
+        if (optList.Count > 0)
+            contentHeight -= MainMenuOptionSpacing;
+
+        var viewRect = new Rect(0f, 0f, buttonWidth, Mathf.Max(rect.height, contentHeight));
+        Widgets.BeginScrollView(rect, ref mainMenuScrollPosition, viewRect, true);
+
+        var y = 0f;
+        foreach (var option in optList)
+        {
+            var previousMinHeight = option.minHeight;
+            option.minHeight = MainMenuButtonHeight;
+            var optionHeight = option.DrawOption(new Vector2(0f, y), buttonWidth);
+            option.minHeight = previousMinHeight;
+            y += optionHeight + MainMenuOptionSpacing;
+        }
+
+        Widgets.EndScrollView();
+        __result = contentHeight;
+        return false;
+    }
+
+    private static void UpdateWebLinksColumn()
+    {
+        // MainMenuDrawer creates the web-links column immediately before calling
+        // OptionListingUtility. Move it with the widened main-button column.
+        var webRectField = AccessTools.Field(typeof(MainMenuDrawer), "webRect");
+        if (webRectField == null)
             return;
 
-        var buttonRect = new Rect(rect.x, rect.y + __result, rect.width, 45f);
-        if (Widgets.ButtonText(buttonRect, "PawnEditor.TitleSandbox.Open".Translate()))
-            Open();
-
-        __result += 52f;
+        var webRect = (Rect)webRectField.GetValue(null);
+        webRect.x = MainMenuColumnWidth + 17f;
+        webRectField.SetValue(null, webRect);
     }
 
     /// <summary>Whether the standalone title-screen editor can be opened from Mod Options.</summary>
@@ -91,8 +148,8 @@ public static class PawnEditorTitleSandbox
 
     /// <summary>
     /// Builds the smallest RimWorld context needed by PawnGenerator and the existing pre-game editor.
-    /// A World container is required for WorldPawns/FactionManager, but it deliberately has no
-    /// WorldGrid: no planet, tiles, settlements, storyteller, scenario, or map are generated.
+    /// A World container and an empty WorldGrid are required by core and modded world components.
+    /// The grid contains no PlanetLayers or tiles, so no planet, settlements, or map are generated.
     /// </summary>
     private static void InitializeStandaloneSession()
     {
@@ -106,20 +163,26 @@ public static class PawnEditorTitleSandbox
 
         StartingThingsManager.ResetForStandalone();
 
-        var world = new World();
+        var world = new World
+        {
+            // World.ConstructComponents creates WorldReachability, which immediately enumerates
+            // Find.WorldGrid.PlanetLayers. An empty grid container is enough for this lookup and
+            // avoids running any world-generation steps or creating a single planet layer or tile.
+            grid = new WorldGrid()
+        };
+        Current.Game.World = world;
         Current.CreatingWorld = world;
         try
         {
             world.ConstructComponents();
-            Current.Game.World = world;
         }
         finally
         {
             Current.CreatingWorld = null;
         }
 
-        if (world.grid != null)
-            throw new InvalidOperationException("The standalone pawn editor unexpectedly created a world grid.");
+        if (world.grid == null || world.grid.PlanetLayers.Count != 0)
+            throw new InvalidOperationException("The standalone pawn editor requires an empty, ungenerated world grid.");
 
         // Generate only the player faction. The player-faction path does not create a settlement
         // or use a PlanetLayer. Generate its default ideology after registering it with the manager.

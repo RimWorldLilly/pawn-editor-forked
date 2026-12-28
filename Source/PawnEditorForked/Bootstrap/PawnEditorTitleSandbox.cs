@@ -162,6 +162,11 @@ public static class PawnEditorTitleSandbox
         };
         Current.Game.Scenario = CreateStandaloneScenario();
 
+        // Pawn_GuestTracker.SetupRecruitable reads Find.Storyteller.def while generating
+        // a pawn. A bare Game creates an empty Storyteller whose def is null, so initialize
+        // the same storyteller context used by vanilla quick-test games before generation.
+        Current.Game.storyteller = new Storyteller(StorytellerDefOf.Cassandra, DifficultyDefOf.Rough);
+
         StartingThingsManager.ResetForStandalone();
 
         var world = new World

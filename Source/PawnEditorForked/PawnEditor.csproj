@@ -8,6 +8,7 @@
     <Company>Lilly</Company>
     <Product>Lilly Pawn Editor</Product>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <FrameworkPath Condition="'$(FrameworkPath)' == ''">$(MSBuildProjectDirectory)\..\..\..\Lilly-Framework\Assemblies\Lilly.Framework.dll</FrameworkPath>
 
     <Nullable>disable</Nullable>
     <EnableNETAnalyzers>false</EnableNETAnalyzers>
@@ -28,6 +29,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Reference Include="Lilly.Framework">
+      <HintPath>$(FrameworkPath)</HintPath>
+      <Private>false</Private>
+    </Reference>
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="Microsoft.CSharp" />
   </ItemGroup>

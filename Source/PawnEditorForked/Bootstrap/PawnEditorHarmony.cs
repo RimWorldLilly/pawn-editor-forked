@@ -47,14 +47,8 @@ public sealed class PawnEditorHarmony
             AccessTools.Method(typeof(Window), nameof(Window.WindowOnGUI)),
             postfix: new HarmonyMethod(typeof(Patch_ResizableWindows), nameof(Patch_ResizableWindows.SetResizable)));
 
-        // Enlarge the title-menu control area and use a compact, scrollable option column.
-        _harmony.Patch(
-            AccessTools.Method(typeof(MainMenuDrawer), nameof(MainMenuDrawer.DoMainMenuControls)),
-            prefix: new HarmonyMethod(typeof(PawnEditorTitleSandbox), nameof(PawnEditorTitleSandbox.ExpandMainMenuControls)));
-
-        _harmony.Patch(
-            AccessTools.Method(typeof(OptionListingUtility), nameof(OptionListingUtility.DrawOptionListing)),
-            prefix: new HarmonyMethod(typeof(PawnEditorTitleSandbox), nameof(PawnEditorTitleSandbox.DrawMainMenuOptions)));
+        // Main-menu buttons, dimensions and scrolling are owned by Lilly Framework.
+        // Register the Pawn Editor action through MainMenuButtonRegistry in PawnEditorMod.
 
         ApplySettingsPatches(PawnEditorMod.Settings);
     }

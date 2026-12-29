@@ -1,3 +1,7 @@
+## [v3.5.7] - 2026-12-30 — Resolve menu translations after language loading
+- Defer Framework title-screen and in-game menu button registration until `LongEventHandler.ExecuteWhenFinished`.
+- Resolve both the localized button label and the vanilla insertion target after mod language data has finished loading, preventing an unresolved translation key from being stored as the permanent label.
+
 ## [v3.5.6] - 2026-12-29 — Reuse the existing localized editor button label
 - Reuse the already established `PawnEditor.TitleSandbox.Open` translation key for the in-game menu action instead of introducing another key.
 - Remove the unused in-game-only translation entries and omit the optional tooltip to avoid exposing untranslated keys.

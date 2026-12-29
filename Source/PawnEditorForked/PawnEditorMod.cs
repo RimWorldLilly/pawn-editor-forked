@@ -42,9 +42,9 @@ public class PawnEditorMod : Mod
         InGameMenuButtonRegistry.RegisterBefore(
             "Save".Translate().ToString(),
             id: "Lilly.PawnEditor.InGame.Open",
-            label: "PawnEditor.InGameMenu.Open".Translate().ToString(),
+            label: "PawnEditor.TitleSandbox.Open".Translate().ToString(),
             action: OpenInGameEditor,
-            tooltip: "PawnEditor.InGameMenu.Open.Desc".Translate(),
+            tooltip: null,
             order: int.MinValue);
 
         _hotkeyService = new PawnEditorHotkeyService();

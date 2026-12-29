@@ -1,3 +1,7 @@
+## [v3.5.6] - 2026-12-29 — Reuse the existing localized editor button label
+- Reuse the already established `PawnEditor.TitleSandbox.Open` translation key for the in-game menu action instead of introducing another key.
+- Remove the unused in-game-only translation entries and omit the optional tooltip to avoid exposing untranslated keys.
+
 ## [v3.5.5] - 2026-12-28 — Put Pawn Editor at the top of the in-game menu
 - Register the in-game editor action through `InGameMenuButtonRegistry.RegisterBefore`, immediately before the vanilla Save option, with the highest registration priority.
 - Reuse the existing `OpenInGameEditor` entry point and add English and Korean button labels and tooltips.

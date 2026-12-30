@@ -8,12 +8,14 @@
   <supportedVersions>
     <li>1.7</li>
   </supportedVersions>
-  <modVersion>3.5.158</modVersion>
+  <modVersion>3.5.183</modVersion>
   <modDependencies>
     <li>
       <packageId>Lilly.Framework</packageId>
       <displayName>Lilly Framework</displayName>
       <downloadUrl>https://github.com/RimWorldLilly/Lilly-Framework</downloadUrl>
+    
+      <steamWorkshopUrl>steam://url/CommunityFilePage/3863028579</steamWorkshopUrl>
     </li>
     <li>
       <packageId>brrainz.harmony</packageId>

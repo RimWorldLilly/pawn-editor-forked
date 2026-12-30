@@ -1,3 +1,8 @@
+## [v3.5.8] - 2026-12-30 — Pass menu translation keys to Lilly Framework
+- Register title-screen and in-game menu labels as raw translation keys instead of translating them during mod initialization.
+- Pass the vanilla insertion targets as raw keys (Mods and Save) so Lilly Framework resolves them using the active language when the option lists are assembled.
+- Remove the dependency on translation-load timing; the Framework now performs label translation at display time.
+
 ## [v3.5.7] - 2026-12-30 — Resolve menu translations after language loading
 - Defer Framework title-screen and in-game menu button registration until `LongEventHandler.ExecuteWhenFinished`.
 - Resolve both the localized button label and the vanilla insertion target after mod language data has finished loading, preventing an unresolved translation key from being stored as the permanent label.

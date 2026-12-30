@@ -28,10 +28,9 @@ public class PawnEditorMod : Mod
         Harm = new Harmony("Lilly.PawnEditor");
         Settings = GetSettings<PawnEditorSettings>();
 
-        // Translation data is not guaranteed to be ready during Mod construction.
-        // Register both menu actions after the current loading event, when Translate()
-        // returns localized text rather than an unresolved key.
-        LongEventHandler.ExecuteWhenFinished(RegisterMenuButtons);
+        // Register translation keys, not localized strings. Lilly Framework resolves
+        // button labels and vanilla target labels using the active language when drawn.
+        RegisterMenuButtons();
 
         _hotkeyService = new PawnEditorHotkeyService();
         _settingsDrawer = new PawnEditorSettingsDrawer(_hotkeyService);
@@ -47,18 +46,18 @@ public class PawnEditorMod : Mod
         // The Framework owns both shared menu lists, layout and scrolling.
         // Pawn Editor contributes actions only and does not replace either renderer.
         MainMenuButtonRegistry.RegisterBefore(
-            "Mods".Translate().ToString(),
+            "Mods",
             id: "Lilly.PawnEditor.TitleSandbox.Open",
-            label: "PawnEditor.TitleSandbox.Open".Translate().ToString(),
+            label: "PawnEditor.TitleSandbox.Open",
             action: PawnEditorTitleSandbox.OpenFromTitleScreen,
             order: 90,
             isVisible: () => PawnEditorTitleSandbox.CanOpenFromTitleScreen);
 
         // Register before the first vanilla in-game action, with highest priority.
         InGameMenuButtonRegistry.RegisterBefore(
-            "Save".Translate().ToString(),
+            "Save",
             id: "Lilly.PawnEditor.InGame.Open",
-            label: "PawnEditor.TitleSandbox.Open".Translate().ToString(),
+            label: "PawnEditor.TitleSandbox.Open",
             action: OpenInGameEditor,
             tooltip: null,
             order: int.MinValue);

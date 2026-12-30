@@ -1,3 +1,8 @@
+## [v3.5.9] - 2026-12-30 — Rewrite About using RimWorldModBase documentation rules
+- Rewrote the in-game About description in complete Korean and English sections with verified features, entry points, settings, dependencies, limitations and upstream attribution.
+- Added a Korean README and linked both language guides from About; kept the project source link separate from the documentation links.
+- Preserved upstream copyright and licensing status instead of applying a new license to inherited code.
+
 ## [v3.5.8] - 2026-12-30 — Pass menu translation keys to Lilly Framework
 - Register title-screen and in-game menu labels as raw translation keys instead of translating them during mod initialization.
 - Pass the vanilla insertion targets as raw keys (Mods and Save) so Lilly Framework resolves them using the active language when the option lists are assembled.

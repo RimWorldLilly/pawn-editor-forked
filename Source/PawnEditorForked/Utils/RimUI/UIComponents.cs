@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using RimWorld;
 using UnityEngine;
 using UnityEngine.Networking;
@@ -11,6 +12,17 @@ namespace PawnEditor
     [HotSwappable]
     public static partial class UIComponents
     {
+        private const int GradientTextureWidth = 256;
+
+        private sealed class GradientTextureCacheEntry
+        {
+            public Texture2D Texture;
+            public int Fingerprint;
+            public bool HasFingerprint;
+        }
+
+        private static readonly Dictionary<Widgets.ColorComponents, GradientTextureCacheEntry>
+            gradientTextureCache = new();
         public static void SectionSeperator(Rect inRect, string label)
         {
             var rect = inRect.TakeTopPart(30f);
@@ -197,19 +209,68 @@ namespace PawnEditor
 
         public static void DrawGradient(Rect inRect, Gradient gradient)
         {
-            Texture2D texture = new Texture2D((int)inRect.width, (int)inRect.height, TextureFormat.RGBA32, false);
+            DrawGradient(inRect, gradient, Widgets.ColorComponents.Hue);
+        }
 
-            for (int i = 0; i < texture.width; i++)
+        public static void DrawGradient(Rect inRect, Gradient gradient, Widgets.ColorComponents component)
+        {
+            if (gradient == null)
+                return;
+
+            if (!gradientTextureCache.TryGetValue(component, out var cache))
             {
-                float t = i / (texture.width - 1f);
-                for (int j = 0; j < texture.height; j++)
-                {
-                    texture.SetPixel(i, j, gradient.Evaluate(t));
-                }
+                cache = new GradientTextureCacheEntry();
+                gradientTextureCache.Add(component, cache);
             }
 
-            texture.Apply();
-            GUI.DrawTexture(inRect, texture);
+            if (cache.Texture == null)
+            {
+                cache.Texture = new Texture2D(GradientTextureWidth, 1, TextureFormat.RGBA32, false)
+                {
+                    name = $"PawnEditor_Gradient_{component}",
+                    filterMode = FilterMode.Bilinear,
+                    wrapMode = TextureWrapMode.Clamp
+                };
+                cache.HasFingerprint = false;
+            }
+
+            int fingerprint = GetGradientFingerprint(gradient);
+            if (!cache.HasFingerprint || cache.Fingerprint != fingerprint)
+            {
+                var pixels = new Color[GradientTextureWidth];
+                for (int i = 0; i < pixels.Length; i++)
+                {
+                    pixels[i] = gradient.Evaluate(i / (GradientTextureWidth - 1f));
+                }
+
+                cache.Texture.SetPixels(pixels);
+                cache.Texture.Apply(false, false);
+                cache.Fingerprint = fingerprint;
+                cache.HasFingerprint = true;
+            }
+
+            GUI.DrawTexture(inRect, cache.Texture, ScaleMode.StretchToFill);
+        }
+
+        private static int GetGradientFingerprint(Gradient gradient)
+        {
+            unchecked
+            {
+                int hash = 17;
+                foreach (var key in gradient.colorKeys)
+                {
+                    hash = hash * 31 + key.color.GetHashCode();
+                    hash = hash * 31 + key.time.GetHashCode();
+                }
+
+                foreach (var key in gradient.alphaKeys)
+                {
+                    hash = hash * 31 + key.alpha.GetHashCode();
+                    hash = hash * 31 + key.time.GetHashCode();
+                }
+
+                return hash;
+            }
         }
 
         public static void GradientSlider(Rect inRect, Widgets.ColorComponents colorComponent, ref Color color, ref string lastFocusedSlider)
@@ -242,7 +303,7 @@ namespace PawnEditor
                 lastFocusedSlider = null;
             }
 
-            DrawGradient(inRect, gradient);
+            DrawGradient(inRect, gradient, colorComponent);
 
             Rect position = new Rect(xPosition - 6f, inRect.yMax - 6f, 12f, 12f);
             GUI.DrawTextureWithTexCoords(position, Widgets.SelectionArrow, new Rect(0f, 0, 1f, 1f), true);

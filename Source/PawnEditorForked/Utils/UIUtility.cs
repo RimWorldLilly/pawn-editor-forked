@@ -363,7 +363,7 @@ public static class UIUtility
 
         var colors = new GradientColorKey[2];
         colors[0] = new GradientColorKey(color.SetComponent(component, 0), 0f);
-        colors[0] = new GradientColorKey(color.SetComponent(component, 1), 1f);
+        colors[1] = new GradientColorKey(color.SetComponent(component, 1), 1f);
 
         gradient.SetKeys(colors, new[] { new GradientAlphaKey(1, 0), new GradientAlphaKey(1, 1) });
         return gradient;

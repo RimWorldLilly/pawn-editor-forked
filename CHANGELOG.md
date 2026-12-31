@@ -1,3 +1,8 @@
+## [v3.5.184] - 2026-12-31 — Fix audit findings
+- Block colony-save path traversal by canonicalizing save directories, rejecting dot-only path segments, and validating overwrite targets before recursive deletion.
+- Cache the RGB/HSV slider gradient textures instead of allocating a new Texture2D on every GUI event; also fix the second gradient colour key.
+- Unpatch `PostLoadIniter.RegisterForPostLoadInit` with the other temporary save/load Harmony patches.
+
 ## [v3.5.9] - 2026-12-30 — Rewrite About using RimWorldModBase documentation rules
 - Rewrote the in-game About description in complete Korean and English sections with verified features, entry points, settings, dependencies, limitations and upstream attribution.
 - Added a Korean README and linked both language guides from About; kept the project source link separate from the documentation links.

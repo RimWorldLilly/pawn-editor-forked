@@ -215,6 +215,16 @@ public static class ColonySaveUtility
     /// </summary>
     private static void ClearColonyFolder(DirectoryInfo dir, bool humans, bool animals, bool mechs, bool merge)
     {
+        var colonyRoot = Path.GetFullPath(Path.Combine(SaveLoadUtility.BaseSaveFolder, RootFolder));
+        var colonyRootPrefix = colonyRoot.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+            + Path.DirectorySeparatorChar;
+        var targetPath = Path.GetFullPath(dir.FullName);
+        if (!targetPath.StartsWith(colonyRootPrefix, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException(
+                $"Refusing to clear colony data outside the '{RootFolder}' save folder: {targetPath}");
+        }
+
         try
         {
             if (!merge)
@@ -290,7 +300,18 @@ public static class ColonySaveUtility
     {
         if (raw.NullOrEmpty()) return fallback;
         var invalid = Path.GetInvalidFileNameChars();
-        var cleaned = new string(raw.Where(c => Array.IndexOf(invalid, c) < 0).ToArray()).Trim();
-        return cleaned.NullOrEmpty() ? fallback : cleaned;
+        var cleaned = new string(raw.Where(c =>
+            Array.IndexOf(invalid, c) < 0 &&
+            c != Path.DirectorySeparatorChar &&
+            c != Path.AltDirectorySeparatorChar &&
+            c != '/' &&
+            c != '\\').ToArray()).Trim();
+
+        // A dot-only segment such as "." or ".." is not a safe folder name, even though
+        // it contains no characters rejected by the filesystem.
+        if (cleaned.Length == 0 || cleaned.Trim('.').Length == 0 || Path.IsPathRooted(cleaned))
+            return fallback;
+
+        return cleaned;
     }
 }

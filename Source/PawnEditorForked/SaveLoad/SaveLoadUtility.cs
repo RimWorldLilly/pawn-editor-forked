@@ -29,7 +29,20 @@ public static partial class SaveLoadUtility
 
     public static DirectoryInfo SaveFolderForItemType(string type)
     {
-        var dir = new DirectoryInfo(Path.Combine(BaseSaveFolder, type.CapitalizeFirst()));
+        if (string.IsNullOrWhiteSpace(type))
+            throw new ArgumentException("Save folder type cannot be empty.", nameof(type));
+
+        var basePath = Path.GetFullPath(BaseSaveFolder);
+        var requestedPath = Path.GetFullPath(Path.Combine(basePath, type.CapitalizeFirst()));
+        var basePrefix = basePath.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+            + Path.DirectorySeparatorChar;
+        if (!requestedPath.StartsWith(basePrefix, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new ArgumentException(
+                $"Save folder path must remain inside '{basePath}'.", nameof(type));
+        }
+
+        var dir = new DirectoryInfo(requestedPath);
         var parent = dir.Parent;
         while (parent is { Exists: false })
         {
@@ -632,6 +645,8 @@ public static partial class SaveLoadUtility
         PawnEditorMod.Harm.Unpatch(AccessTools.Method(typeof(Thing), nameof(Thing.ExposeData)),
             AccessTools.Method(myType, nameof(FixFactionWeirdness)));
         PawnEditorMod.Harm.Unpatch(AccessTools.Method(typeof(DebugLoadIDsSavingErrorsChecker), nameof(DebugLoadIDsSavingErrorsChecker.RegisterDeepSaved)),
+            AccessTools.Method(myType, nameof(Notify_DeepSaved)));
+        PawnEditorMod.Harm.Unpatch(AccessTools.Method(typeof(PostLoadIniter), nameof(PostLoadIniter.RegisterForPostLoadInit)),
             AccessTools.Method(myType, nameof(Notify_DeepSaved)));
         PawnEditorMod.Harm.Unpatch(AccessTools.Method(typeof(Scribe_Values), nameof(Scribe_Values.Look), generics: new[] { typeof(int) }),
             AccessTools.Method(myType, nameof(ReassignLoadID)));

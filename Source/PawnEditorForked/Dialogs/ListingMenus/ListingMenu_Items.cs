@@ -30,8 +30,11 @@ public class ListingMenu_Items : ListingMenu<ThingDef>
     private TreeNode_ThingCategory selectedApparelCategory;
     private Listing_TreeThing.ManualGroup selectedApparelManualGroup;
     private readonly List<ApparelCategoryEntry> apparelCategoryEntries = new();
+    private readonly List<ApparelModEntry> apparelModEntries = new();
     private Vector2 apparelCategoryScrollPosition;
+    private Vector2 apparelModScrollPosition;
     private Vector2 apparelGridScrollPosition;
+    private ApparelModEntry selectedApparelMod;
     private static List<ThingDef> apparel;
     private static List<ThingDef> kidApparel;
     private static List<ThingDef> equipment;
@@ -83,6 +86,22 @@ public class ListingMenu_Items : ListingMenu<ThingDef>
         public bool IsAll { get; }
         public TreeNode_ThingCategory Category { get; }
         public Listing_TreeThing.ManualGroup ManualGroup { get; }
+    }
+
+    private sealed class ApparelModEntry
+    {
+        public ApparelModEntry(string label, string modName = null, bool isAll = false, bool isUnknown = false)
+        {
+            Label = label;
+            ModName = modName;
+            IsAll = isAll;
+            IsUnknown = isUnknown;
+        }
+
+        public string Label { get; }
+        public string ModName { get; }
+        public bool IsAll { get; }
+        public bool IsUnknown { get; }
     }
 
     static ListingMenu_Items()
@@ -180,7 +199,11 @@ public class ListingMenu_Items : ListingMenu<ThingDef>
             showAllApparel = true;
             selectedApparelCategory = null;
             selectedApparelManualGroup = null;
+            selectedApparelMod = null;
+            apparelCategoryScrollPosition = Vector2.zero;
+            apparelModScrollPosition = Vector2.zero;
             BuildApparelCategoryEntries(candidates, listing);
+            BuildApparelModEntries(candidates);
         }
     }
 
@@ -207,6 +230,25 @@ public class ListingMenu_Items : ListingMenu<ThingDef>
         foreach (var group in listing.ManualGroups)
             if (group.Things.Any(candidateSet.Contains))
                 apparelCategoryEntries.Add(new ApparelCategoryEntry(group.Label, manualGroup: group));
+    }
+
+    private void BuildApparelModEntries(IEnumerable<ThingDef> candidates)
+    {
+        apparelModEntries.Clear();
+        apparelModEntries.Add(new ApparelModEntry("PawnEditor.AllApparelMods".Translate(), isAll: true));
+
+        var candidateList = candidates.Where(def => def != null).ToList();
+        var modNames = candidateList
+            .Select(def => def.modContentPack?.Name)
+            .Where(name => !name.NullOrEmpty())
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(name => name, StringComparer.OrdinalIgnoreCase);
+
+        foreach (var modName in modNames)
+            apparelModEntries.Add(new ApparelModEntry(modName, modName));
+
+        if (candidateList.Any(def => def.modContentPack == null || def.modContentPack.Name.NullOrEmpty()))
+            apparelModEntries.Add(new ApparelModEntry("PawnEditor.UnknownApparelMod".Translate(), isUnknown: true));
     }
 
     private void AddApparelCategoryEntries(TreeNode_ThingCategory parent, int depth, HashSet<ThingDef> candidates)
@@ -239,20 +281,35 @@ public class ListingMenu_Items : ListingMenu<ThingDef>
     {
         Widgets.DrawMenuSection(inRect);
         var contentRect = inRect.ContractedBy(6f);
-        var categoryWidth = Mathf.Clamp(contentRect.width * 0.24f, 190f, 260f);
-        var categoryRect = contentRect.TakeLeftPart(categoryWidth);
-        contentRect.xMin += 6f;
+        var navigationWidth = Mathf.Clamp(contentRect.width * 0.36f, 330f, 470f);
+        var navigationRect = contentRect.TakeLeftPart(navigationWidth);
+        contentRect.xMin = navigationRect.xMax + 6f;
 
-        Widgets.DrawMenuSection(categoryRect);
+        Widgets.DrawMenuSection(navigationRect);
         Widgets.DrawMenuSection(contentRect);
-        categoryRect = categoryRect.ContractedBy(4f);
+        navigationRect = navigationRect.ContractedBy(4f);
         contentRect = contentRect.ContractedBy(4f);
+
+        const float paneGap = 6f;
+        var paneWidth = Mathf.Max(1f, (navigationRect.width - paneGap) / 2f);
+        var categoryRect = new Rect(navigationRect.x, navigationRect.y, paneWidth, navigationRect.height);
+        var modRect = new Rect(categoryRect.xMax + paneGap, navigationRect.y, paneWidth, navigationRect.height);
+        Widgets.DrawMenuSection(categoryRect);
+        Widgets.DrawMenuSection(modRect);
+        categoryRect = categoryRect.ContractedBy(4f);
+        modRect = modRect.ContractedBy(4f);
 
         var categoryHeader = categoryRect.TakeTopPart(26f);
         using (new TextBlock(GameFont.Small, TextAnchor.MiddleLeft, false))
             Widgets.Label(categoryHeader, "PawnEditor.ApparelCategories".Translate());
         categoryRect.yMin += 3f;
         DrawApparelCategoryList(categoryRect);
+
+        var modHeader = modRect.TakeTopPart(26f);
+        using (new TextBlock(GameFont.Small, TextAnchor.MiddleLeft, false))
+            Widgets.Label(modHeader, "PawnEditor.ApparelMods".Translate());
+        modRect.yMin += 3f;
+        DrawApparelModList(modRect);
 
         var visibleItems = GetVisibleApparelItems(listingTree);
         var itemsHeader = contentRect.TakeTopPart(26f);
@@ -311,21 +368,71 @@ public class ListingMenu_Items : ListingMenu<ThingDef>
         Widgets.EndScrollView();
     }
 
+    private void DrawApparelModList(Rect inRect)
+    {
+        const float rowHeight = 28f;
+        var viewHeight = Mathf.Max(inRect.height, apparelModEntries.Count * rowHeight);
+        var viewRect = new Rect(0f, 0f, Mathf.Max(1f, inRect.width - 16f), viewHeight);
+        var visibleRect = new Rect(0f, 0f, inRect.width, inRect.height);
+        visibleRect.position += apparelModScrollPosition;
+
+        Widgets.BeginScrollView(inRect, ref apparelModScrollPosition, viewRect);
+        for (var i = 0; i < apparelModEntries.Count; i++)
+        {
+            var entry = apparelModEntries[i];
+            var rowRect = new Rect(0f, i * rowHeight, viewRect.width, rowHeight);
+            if (!visibleRect.Overlaps(rowRect))
+                continue;
+
+            var selected = entry.IsAll
+                ? selectedApparelMod == null
+                : ReferenceEquals(selectedApparelMod, entry);
+
+            if (Mouse.IsOver(rowRect))
+                Widgets.DrawLightHighlight(rowRect);
+            if (selected)
+                Widgets.DrawHighlightSelected(rowRect);
+
+            if (Widgets.ButtonInvisible(rowRect))
+            {
+                selectedApparelMod = entry.IsAll ? null : entry;
+                apparelGridScrollPosition = Vector2.zero;
+            }
+
+            var labelRect = rowRect;
+            labelRect.xMin += 6f;
+            labelRect.xMax -= 4f;
+            using (new TextBlock(GameFont.Small, TextAnchor.MiddleLeft, false))
+                Widgets.Label(labelRect, entry.Label);
+        }
+        Widgets.EndScrollView();
+    }
+
     private List<ThingDef> GetVisibleApparelItems(Listing_TreeThing listingTree)
     {
+        List<ThingDef> visible;
         if (showAllApparel)
         {
-            var visible = listingTree.GetVisibleThingsForCategory(TreeNodeThingCategory);
+            visible = listingTree.GetVisibleThingsForCategory(TreeNodeThingCategory);
             foreach (var group in listingTree.ManualGroups)
                 visible.AddRange(listingTree.GetVisibleThingsForManualGroup(group));
-            return visible.Distinct().ToList();
         }
+        else if (selectedApparelManualGroup != null)
+            visible = listingTree.GetVisibleThingsForManualGroup(selectedApparelManualGroup);
+        else if (selectedApparelCategory != null)
+            visible = listingTree.GetVisibleThingsForCategory(selectedApparelCategory);
+        else
+            return new List<ThingDef>();
 
-        if (selectedApparelManualGroup != null)
-            return listingTree.GetVisibleThingsForManualGroup(selectedApparelManualGroup);
-        if (selectedApparelCategory != null)
-            return listingTree.GetVisibleThingsForCategory(selectedApparelCategory);
-        return new List<ThingDef>();
+        if (selectedApparelMod == null)
+            return visible.Distinct().ToList();
+
+        return visible
+            .Where(thing => selectedApparelMod.IsUnknown
+                ? thing.modContentPack?.Name.NullOrEmpty() ?? true
+                : string.Equals(thing.modContentPack?.Name, selectedApparelMod.ModName, StringComparison.OrdinalIgnoreCase))
+            .Distinct()
+            .ToList();
     }
 
     private void DrawApparelGrid(Rect inRect, List<ThingDef> items)
@@ -736,7 +843,8 @@ public class ListingMenu_Items : ListingMenu<ThingDef>
     {
         var list = new List<Filter<ThingDef>>();
 
-        list.Add(new Filter_ModSource<ThingDef>());
+        if (type != ItemType.Apparel)
+            list.Add(new Filter_ModSource<ThingDef>());
         list.Add(new Filter_Toggle<ThingDef>("PawnEditor.HasStyle".Translate(), def => ThingStyles.Select(ts => ts.ThingDef).Contains(def)));
         list.Add(new Filter_Toggle<ThingDef>("PawnEditor.HasStuff".Translate(), def => def.MadeFromStuff));
 

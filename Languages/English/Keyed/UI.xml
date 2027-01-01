@@ -560,6 +560,9 @@
     <PawnEditor.SearchDefName>Def name</PawnEditor.SearchDefName>
     <PawnEditor.SearchDefName.Desc>Also match the internal ThingDef name (defName), in addition to the displayed item name.</PawnEditor.SearchDefName.Desc>
     <PawnEditor.ApparelCategories>Apparel categories</PawnEditor.ApparelCategories>
+    <PawnEditor.ApparelMods>Mods</PawnEditor.ApparelMods>
+    <PawnEditor.AllApparelMods>All mods</PawnEditor.AllApparelMods>
+    <PawnEditor.UnknownApparelMod>Unknown source</PawnEditor.UnknownApparelMod>
     <PawnEditor.AllApparel>All apparel</PawnEditor.AllApparel>
     <PawnEditor.ApparelItems>Apparel items ({0})</PawnEditor.ApparelItems>
     <PawnEditor.NoMatchingApparel>No apparel matches the current search and filters.</PawnEditor.NoMatchingApparel>

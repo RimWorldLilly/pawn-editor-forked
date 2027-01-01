@@ -1,3 +1,8 @@
+## [v3.5.185] - 2027-01-01 — Split apparel category and mod navigation
+- Divide the apparel picker navigation area into separate category and mod columns.
+- Filter the apparel grid by the intersection of the selected category and selected mod; retain the all-category and fallback groups.
+- Replace the duplicate source dropdown in the apparel picker with the mod column while keeping source filtering in other item pickers.
+
 ## [v3.5.184] - 2026-12-31 — Fix audit findings
 - Block colony-save path traversal by canonicalizing save directories, rejecting dot-only path segments, and validating overwrite targets before recursive deletion.
 - Cache the RGB/HSV slider gradient textures instead of allocating a new Texture2D on every GUI event; also fix the second gradient colour key.

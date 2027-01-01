@@ -4,12 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "Source/**/*.cs"
-      - "Source/**/*.csproj"
-      - "Source/**/*.sln"
-      - "About/About.xml"
-      - "Build.bat"
-      - ".github/workflows/build.yml"
+      - "**/*.cs"
   pull_request:
     paths:
       - "Source/**/*.cs"

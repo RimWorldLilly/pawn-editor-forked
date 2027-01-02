@@ -28,7 +28,6 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Check out source
-        if: github.event_name != 'push' || steps.build_check.outputs.should_build == 'true'
         uses: actions/checkout@v4
 
       - name: Check whether committed DLLs match the latest C# sources

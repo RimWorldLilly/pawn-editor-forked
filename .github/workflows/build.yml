@@ -12,6 +12,7 @@ on:
       - "Source/**/*.sln"
       - "About/About.xml"
       - "Build.bat"
+        if: github.event_name != 'push' || steps.build_check.outputs.should_build == 'true'
       - ".github/workflows/build.yml"
   workflow_dispatch:
 
@@ -27,9 +28,43 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Check out source
+        if: github.event_name != 'push' || steps.build_check.outputs.should_build == 'true'
         uses: actions/checkout@v4
 
+      - name: Check whether committed DLLs match the latest C# sources
+        id: build_check
+        if: github.event_name == 'push'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $sourceCommit = (git log -1 --format=%H HEAD -- ':(glob)**/*.cs')
+          if ($LASTEXITCODE -ne 0) { throw "Could not find the latest C# source commit." }
+          $sourceCommit = if ($sourceCommit) { $sourceCommit.Trim() } else { "" }
+          $dllPaths = @(
+            "1.7/Assemblies/PawnEditor.dll"
+          )
+          $shouldBuild = [string]::IsNullOrWhiteSpace($sourceCommit)
+          foreach ($dllPath in $dllPaths) {
+            if ($shouldBuild) { break }
+            if (-not (Test-Path -LiteralPath $dllPath -PathType Leaf)) { Write-Host "Missing compiled output: $dllPath"; $shouldBuild = $true; break }
+            $dllCommit = (git log -1 --format=%H HEAD -- $dllPath)
+            if ($LASTEXITCODE -ne 0) { throw "Could not find the latest commit for $dllPath." }
+            $dllCommit = if ($dllCommit) { $dllCommit.Trim() } else { "" }
+            if ([string]::IsNullOrWhiteSpace($dllCommit)) { Write-Host "No committed build history for $dllPath"; $shouldBuild = $true; break }
+            git merge-base --is-ancestor $sourceCommit $dllCommit
+            $ancestorExitCode = $LASTEXITCODE
+            if ($ancestorExitCode -eq 1) { Write-Host "C# sources are newer than $dllPath"; $shouldBuild = $true; break }
+            if ($ancestorExitCode -ne 0) { throw "Could not compare source and DLL history for $dllPath (exit $ancestorExitCode)." }
+          }
+          if ($shouldBuild) {
+            Write-Host "A build is required."
+            Add-Content -Path $env:GITHUB_OUTPUT -Value "should_build=true" -Encoding utf8
+          } else {
+            Write-Host "All committed DLLs were built at or after the latest C# source commit. Skipping compilation."
+            Add-Content -Path $env:GITHUB_OUTPUT -Value "should_build=false" -Encoding utf8
+          }
       - name: Check out Lilly Framework
+        if: github.event_name != 'push' || steps.build_check.outputs.should_build == 'true'
         uses: actions/checkout@v4
         with:
           repository: RimWorldLilly/Lilly-Framework
@@ -37,14 +72,17 @@ jobs:
           path: .build/Lilly-Framework
 
       - name: Install .NET 10 SDK
+        if: github.event_name != 'push' || steps.build_check.outputs.should_build == 'true'
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
 
       - name: Restore dependencies
+        if: github.event_name != 'push' || steps.build_check.outputs.should_build == 'true'
         run: dotnet restore Source/PawnEditorForked/PawnEditor.csproj
 
       - name: Verify Lilly Framework reference
+        if: github.event_name != 'push' || steps.build_check.outputs.should_build == 'true'
         shell: pwsh
         run: |
           $frameworkAssembly = ".build/Lilly-Framework/Assemblies/Lilly.Framework.dll"
@@ -53,6 +91,7 @@ jobs:
           }
 
       - name: Build RimWorld 1.7 assembly
+        if: github.event_name != 'push' || steps.build_check.outputs.should_build == 'true'
         shell: pwsh
         run: |
           $frameworkAssembly = (Resolve-Path ".build/Lilly-Framework/Assemblies/Lilly.Framework.dll").Path
@@ -70,7 +109,7 @@ jobs:
           Get-Item $assembly | Format-List FullName, Length, LastWriteTime
 
       - name: Commit runtime assembly to repository
-        if: github.event_name != 'pull_request'
+        if: ${{ (github.event_name != 'pull_request') && (github.event_name != 'push' || steps.build_check.outputs.should_build == 'true') }}
         shell: pwsh
         run: |
           $builtAssembly = Join-Path $env:RUNNER_TEMP "PawnEditor.dll"
